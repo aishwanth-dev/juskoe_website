@@ -80,7 +80,7 @@ const jsonLd = {
 const Index = () => (
   <>
     <Helmet>
-      <title>{SITE_TITLE}</title>
+      <title>Juskoe</title>
       <meta name="description" content={SITE_DESCRIPTION} />
       <meta
         name="keywords"

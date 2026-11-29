@@ -25,17 +25,24 @@ const values = [
 const founders = [
   {
     name: "Aishwanth M S",
-    role: "CEO & Founder",
+    role: "Founder & CTO",
     email: "aishwanth@juskoe.com",
     linkedin: "https://www.linkedin.com/in/aishwanth/",
-    bio: "Aishwanth is a full-stack developer who built Juskoe from the ground up. As CEO he leads product vision and engineering, with the aim of making voice a natural way to write in every desktop app.",
+    bio: "Aishwanth is Founder & CTO of Juskoe, the technical architect who built the product from the ground up. He leads the engineering and technical architecture — the AI/ML pipeline, speech-to-text inference, system-level integrations, and cloud infrastructure — delivering fast, accurate voice recognition across Windows and macOS.",
   },
   {
     name: "Vishwajeeth Rao B",
-    role: "Co-Founder",
+    role: "Co-Founder & CEO",
     email: "vishwajeeth@juskoe.com",
     linkedin: "https://www.linkedin.com/in/vishwajeeth-rao-b-7a1764381/",
-    bio: "Vishwajeeth brings product thinking and operations to Juskoe. As Co-Founder he works on user growth, partnerships and the product roadmap, so that each feature genuinely improves how people work.",
+    bio: "Vishwajeeth is Co-Founder & CEO of Juskoe, setting the product vision and the mission to make voice the universal input layer for every desktop application. He leads strategy, partnerships, and the overall roadmap — ensuring every feature we ship genuinely improves how people work and communicate.",
+  },
+  {
+    name: "Govind D S",
+    role: "Co-Founder & CMO",
+    email: "govind@juskoe.com",
+    linkedin: "https://www.linkedin.com/in/govind-ds-162801355/",
+    bio: "Govind is Co-Founder & CMO of Juskoe, leading marketing and growth. He shapes how Juskoe reaches and connects with its users — brand, positioning, and go-to-market — helping grow the community across Windows and macOS.",
   },
 ];
 
@@ -46,8 +53,8 @@ const jsonLd = {
     {
       "@type": "WebPage",
       "@id": "https://juskoe.com/about",
-      name: "About Juskoe: the two founders and the product",
-      description: "Meet Aishwanth M S (CEO & Founder) and Vishwajeeth Rao B (Co-Founder), the two people building Juskoe in Bengaluru, India.",
+      name: "About Juskoe: the founders and the product",
+      description: "Meet the three founders of Juskoe: Aishwanth M S (Founder & CTO), Vishwajeeth Rao B (Co-Founder & CEO) and Govind D S (Co-Founder & CMO).",
       isPartOf: { "@id": "https://juskoe.com/#website" },
       breadcrumb: {
         "@type": "BreadcrumbList",
@@ -75,12 +82,12 @@ const About = () => {
   return (
     <>
       <Helmet>
-        <title>About Juskoe | Two founders, one voice layer</title>
+        <title>Juskoe</title>
         <meta name="description" content="Meet Aishwanth M S (CEO & Founder) and Vishwajeeth Rao B (Co-Founder), the two people building Juskoe in Bengaluru, India." />
         <meta name="keywords" content="Juskoe, about, founders, Aishwanth, Vishwajeeth, Bengaluru, voice typing, voice layer" />
         <meta name="robots" content="index, follow" />
-        <meta property="og:title" content="About Juskoe | Two founders, one voice layer" />
-        <meta property="og:description" content="Juskoe is built by two founders in Bengaluru, India: Aishwanth and Vishwajeeth." />
+        <meta property="og:title" content="Juskoe" />
+        <meta property="og:description" content="Juskoe is built by three founders: Aishwanth, Vishwajeeth and Govind." />
         <meta property="og:url" content="https://juskoe.com/about" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Juskoe" />

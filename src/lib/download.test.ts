@@ -1,4 +1,4 @@
-﻿import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
 import {
   DOWNLOAD_URL,
   MAC_DOWNLOAD_URL,
@@ -17,22 +17,18 @@ const recorder = () => {
 };
 
 describe("DOWNLOAD_URL", () => {
-  it("points at the Windows installer of the v1.0.0 release on GitHub", () => {
-    expect(DOWNLOAD_URL).toBe("https://github.com/juskoeapp/juskoe.app/releases/download/v1.0.0/Juskoe-Setup-1.0.0.exe");
+  it("points at the stable juskoe.com download URL", () => {
+    expect(DOWNLOAD_URL).toBe("https://juskoe.com/download/windows");
   });
 
-  it("points at the latest macOS release on GitHub", () => {
-    expect(MAC_DOWNLOAD_URL).toBe("https://github.com/juskoeapp/juskoemac/releases/latest");
-  });
-
-  it("uses absolute https URLs on github.com", () => {
-    for (const raw of [DOWNLOAD_URL, MAC_DOWNLOAD_URL]) {
-      const url = new URL(raw);
-      expect(url.protocol).toBe("https:");
-      expect(url.host).toBe("github.com");
-    }
+  it("is an absolute https URL on our own domain", () => {
+    const url = new URL(DOWNLOAD_URL);
+    expect(url.protocol).toBe("https:");
+    expect(url.host).toBe("juskoe.com");
+    expect(url.pathname).toBe("/download/windows");
   });
 });
+
 describe("download intent", () => {
   beforeEach(() => sessionStorage.clear());
 
@@ -75,6 +71,12 @@ describe("startDownload", () => {
     const { urls, open } = recorder();
     expect(startDownload(open)).toBe(DOWNLOAD_URL);
     expect(urls).toEqual([DOWNLOAD_URL]);
+  });
+});
+
+describe("MAC_DOWNLOAD_URL", () => {
+  it("points at the latest macOS release on GitHub", () => {
+    expect(MAC_DOWNLOAD_URL).toBe("https://github.com/juskoeapp/juskoemac/releases/latest");
   });
 });
 
@@ -131,5 +133,3 @@ describe("resumePendingDownload", () => {
     expect(hasPendingDownload()).toBe(false);
   });
 });
-
-

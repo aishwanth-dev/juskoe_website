@@ -8,7 +8,7 @@ import { Blend } from "@/components/home/shared";
 const Download = () => (
   <>
     <Helmet>
-      <title>Download Juskoe 1.0.1 for Windows and macOS</title>
+      <title>Juskoe</title>
       <meta name="description" content="Download Juskoe 1.0.1. Windows 10 and later, and macOS on Apple Silicon (beta). The free plan needs no card." />
       <meta name="robots" content="index, follow" />
       <meta property="og:title" content="Download Juskoe 1.0.1 for Windows and macOS" />

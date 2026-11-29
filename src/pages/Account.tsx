@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { startProCheckout, cancelProSubscription } from "@/lib/checkout";
 
 /** The one canonical offer line. Keep in sync with src/components/Pricing.tsx. */
-const OFFER_LINE = "Pay 1 month and Get 1 month FREE";
+
 
 /**
  * Post-payment sync schedule, in milliseconds between attempts.
@@ -123,7 +123,7 @@ const Account = () => {
   const pollStarted = useRef(false);
 
   useEffect(() => {
-    document.title = "Your account | Juskoe";
+    document.title = "Juskoe";
     return () => {
       document.title = "Juskoe";
     };
@@ -424,11 +424,10 @@ const Account = () => {
                       ) : (
                         <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                       )}
-                      {upgrading ? "Starting checkout…" : `Upgrade to Pro: ${OFFER_LINE}`}
+                      {upgrading ? "Starting checkout…" : "Upgrade now"}
                     </button>
                     <p className="mt-4 text-[13px] leading-relaxed text-[#6b6780]">
-                      New Pro users get the launch offer: {OFFER_LINE}. ₹49 today covers 2 months,
-                      then ₹359/month. Cancel anytime from here or the Juskoe app.
+                      ₹359/month. Cancel anytime from here or the Juskoe app.
                     </p>
                   </>
                 )}
@@ -508,3 +507,4 @@ const Account = () => {
 };
 
 export default Account;
+

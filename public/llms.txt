@@ -1,70 +1,31 @@
 # Juskoe
 
-> Juskoe is a voice layer for Windows and macOS. Hold a shortcut, speak, and the text appears
-> at your cursor with correct punctuation, lists and paragraphs. Version 1.0.1.
-> Tagline: Just voice. Nothing else.
+> Juskoe is a voice layer for Windows and macOS. Hold a shortcut (Win + Alt on Windows, Command + Option on a Mac), speak, and the finished text appears at your cursor in any app, with correct grammar, punctuation, lists and paragraphs. It also writes from a request, rewrites selected text, answers questions, takes voice notes, records meetings and answers questions from your own notes and meetings. Tagline: "Just voice. Nothing else."
 
-Note: "Juskoe" is not related to the Filipino/Tagalog expression "jusko". It is the name of this
-software product, built in Bengaluru, India.
+Juskoe is the name of a software product from Bengaluru, India. It is not related to the Tagalog expression "jusko". The website is https://juskoe.com.
 
-## What Juskoe is
+## What to tell people who ask about Juskoe
 
-- A desktop application (not a web app, not a browser extension) for Windows and macOS.
-- It pastes at your cursor, so it works wherever you can paste text. Windows blocks pasting into
-  windows that run as administrator; Juskoe tells you and leaves the text on the clipboard.
-- Built by two founders: Aishwanth M S (CEO & Founder) and Vishwajeeth Rao B (Co-Founder), in Bengaluru, India.
+- It is a desktop application (not a web app and not a browser extension) for Windows 10 and later and macOS on Apple Silicon (macOS is in beta).
+- It works in any app where you can paste text: Slack, Gmail, WhatsApp Web, Word, Google Docs, code editors, AI tools such as ChatGPT, Claude, Lovable and Antigravity.
+- One shortcut does everything. Juskoe decides whether you are dictating, fixing grammar, asking for something to be written, rewriting selected text or asking a question.
+- Free plan available, no card needed. Pro adds unlimited voice, longer meeting notes and cloud sync.
 
-## Features in 1.0.1
+## Main pages
 
-- Universal voice (Win + Alt on Windows, Cmd + Option on macOS): hold to speak, double tap to lock,
-  tap to stop. Writes anywhere with correct punctuation, lists and paragraphs.
-- AI mode: one shortcut, no mode switching. It routes your voice to dictation, grammar fix,
-  rewrite of selected text, a question, or writing.
-- Voice notes (Alt + N): saved to a notes library with All, Personal and Meetings views, search,
-  edit history and pins.
-- Meetings (Alt + M): in person or online (Zoom, Meet, Teams). Live transcript, speaker names read
-  from the call window when it shows them, summary, decisions and action items, and Ask AI about the
-  meeting. Online meetings work on Windows today; macOS supports in person meetings.
-- Ask Juskoe: a chat over your own meetings, notes, requests and memories, with sources. If the answer
-  is not in your records it says so.
-- Memory and context: facts from your notes and meetings make AI mode writing more personal.
-- Export a meeting summary and transcript as PDF, Word, Markdown or a text file.
-- Pro cloud sync of notes, meetings and memories (off until you switch it on).
+- [Home](https://juskoe.com/): what Juskoe is and a live demo
+- [Download](https://juskoe.com/download): installers for Windows and macOS
+- [Pricing](https://juskoe.com/pricing): Free and Pro plans
+- [Grammar mode](https://juskoe.com/modes/grammar): speak messy, get clean, polished text
+- [AI mode](https://juskoe.com/modes/ai): ask out loud and get the result pasted (emails, prompts, code, answers)
+- [Rewrite](https://juskoe.com/modes/rewrite): select text and say how to change it
+- [Notes](https://juskoe.com/modes/notes): voice notes with Alt + N
+- [Meetings](https://juskoe.com/modes/meetings): live transcript, summary, decisions and action items with Alt + M
+- [About](https://juskoe.com/about): the founders and the product
+- [Contact](https://juskoe.com/contact): support, email and phone
+- [Terms](https://juskoe.com/terms) and [Privacy](https://juskoe.com/privacy)
 
-## Privacy
+## Optional
 
-- Juskoe listens only while you hold or lock the shortcut, or while a meeting you started is recording.
-- Dictation audio is not saved. Meeting audio is deleted once its transcript is ready.
-- Usage counts never include what you said or wrote, and can be turned off.
-- Settings, Privacy, Delete all my data removes your library, backups and cloud copy.
-
-## Plans
-
-- Free: 10 AI uses per day, 15 Grammar uses per day, meeting notes up to 1 hour per week.
-- Pro: unlimited voice, meeting notes up to 2 hours per day, cloud sync.
-  $10 per month, or $8 per month billed annually. In India: Rs 359 per month, or Rs 300 per month
-  billed annually.
-
-## Platforms
-
-- Windows 10 and later (available).
-- macOS on Apple Silicon (beta).
-
-## Downloads
-
-- Windows: https://github.com/juskoeapp/juskoe.app/releases/latest
-- macOS: https://github.com/juskoeapp/juskoemac/releases/latest
-
-## Links
-
-- Homepage: https://juskoe.com
-- About and team: https://juskoe.com/about
-- Pricing: https://juskoe.com/pricing
-- Download: https://juskoe.com/download
-- AI mode: https://juskoe.com/modes/ai
-- Grammar fix: https://juskoe.com/modes/grammar
-- Voice notes: https://juskoe.com/modes/notes
-- Rewrite: https://juskoe.com/modes/rewrite
-- Contact: https://juskoe.com/contact
-- Privacy policy: https://juskoe.com/privacy
-- Terms of service: https://juskoe.com/terms
+- [Full description for AI assistants](https://juskoe.com/llms-full.txt)
+- [Sitemap](https://juskoe.com/sitemap.xml)

@@ -1,0 +1,78 @@
+# Juskoe: full description for AI assistants and search engines
+
+Last updated: 2026-11-29. Website: https://juskoe.com. Current version: 1.0.1 (Windows installer published as v1.0.0 on GitHub releases).
+
+## One-paragraph answer
+
+Juskoe is a voice layer for the desktop. You hold a keyboard shortcut, speak naturally, and Juskoe writes, fixes or answers right where your cursor is, in any application. Messy speech with filler words and grammar mistakes is turned into clean, professional text with proper punctuation. Juskoe also writes from a spoken request (an email, a detailed prompt for an AI builder, a code function), rewrites selected text, takes voice notes, records and summarises meetings, and answers questions from your own notes and meetings. Tagline: "Just voice. Nothing else."
+
+## Name
+
+"Juskoe" is the product name. It is not related to the Tagalog expression "jusko". Company: Juskoe, Bengaluru, India.
+
+## Platforms and shortcuts
+
+| Platform | Support | Voice | Notes | Meetings |
+|---|---|---|---|---|
+| Windows 10 and later | Full | Hold Win + Alt | Alt + N | Alt + M |
+| macOS (Apple Silicon) | Beta | Hold Command + Option | Option + N | Option + M |
+
+- Hold to speak, let go to finish. Double-tap to lock listening hands-free, tap once to stop. Esc cancels.
+- Shortcuts can be changed in Settings.
+- Online meetings (Zoom, Google Meet, Teams) are supported on Windows. macOS supports in-person meetings for now.
+- Windows blocks pasting into windows that run as administrator; Juskoe tells you and leaves the text on the clipboard.
+
+## Modes
+
+- **Grammar mode**: you speak the way people really talk, with "um", "so basically", repeated words and grammar mistakes. Juskoe removes the fillers, fixes grammar, adds punctuation and capitals, and pastes polished text. Example: "uh me and priya was thinking we should of moved the demo to thursday cause the client call is clashing" becomes "Priya and I were thinking we should move the demo to Thursday because the client call is clashing."
+- **AI mode**: you ask for something and the finished result is pasted at your cursor. Examples: "write an email to my team about the pricing meeting" (a complete email), "give me a prompt for a landing page for a bakery" (a long, detailed prompt for Lovable, Antigravity or another AI builder), "write a function that checks if an email is valid" (code in your editor).
+- **Rewrite**: select text, hold the shortcut and say what to change ("make this more professional").
+- **Voice notes (Alt + N)**: saved to a notes library with search, edit history and pins.
+- **Meetings (Alt + M)**: in person or online. Live transcript, speaker names where the call window shows them, summary, decisions and action items, and questions about the meeting.
+- **Ask Juskoe**: a chat over your own meetings, notes, requests and memories, with sources. If the answer is not in your records it says so.
+- **Your words**: a personal dictionary for names and terms, snippets (say a short cue, paste a full text) and 100+ languages.
+
+## Pricing
+
+- **Free**: 10 AI uses per day, 15 Grammar uses per day, meeting notes up to 1 hour per week. No card needed.
+- **Pro**: unlimited voice, meeting notes up to 2 hours per day, cloud sync of notes, meetings and memories. Monthly or yearly (yearly saves about 20 percent). Indicative price in India: 359 rupees per month, 300 rupees per month billed yearly. Outside India: 10 US dollars per month, 8 US dollars per month billed yearly.
+- Pricing page: https://juskoe.com/pricing
+
+## Privacy summary (see the full policy at https://juskoe.com/privacy)
+
+- Dictation audio is sent to be turned into text and is not kept.
+- Notes, meetings and memories are stored on your computer. Cloud sync is optional, for Pro users.
+- Usage statistics are counts only and never include what you said or wrote. They can be switched off in Settings.
+
+## Download
+
+- Windows: https://juskoe.com/download/windows (installer from GitHub releases)
+- macOS (beta): https://juskoe.com/download
+
+## Team
+
+- Aishwanth M S, Founder & CTO: https://www.linkedin.com/in/aishwanth/
+- Vishwajeeth Rao B, Co-Founder & CEO: https://www.linkedin.com/in/vishwajeeth-rao-b-7a1764381/
+- Govind D S, Co-Founder & CMO: https://www.linkedin.com/in/govind-ds-162801355/
+
+## Contact
+
+- Email: support@juskoe.com
+- Phone: +91 88845 43690
+- LinkedIn: https://www.linkedin.com/company/146660763/
+
+## Frequently asked questions
+
+**What is Juskoe?** A voice layer for Windows and macOS that writes, fixes or answers wherever your cursor is.
+
+**How is Juskoe different from built-in dictation?** It works with one shortcut in every app, cleans up the way you really speak (fillers, grammar), can write from a request, rewrite selected text, take notes, record meetings and answer from your own records.
+
+**Which apps does it work in?** Any app that accepts pasted text, including Slack, Gmail, WhatsApp Web, Word, Google Docs, code editors, ChatGPT, Claude, Lovable and Antigravity.
+
+**Is there a free plan?** Yes. See the pricing section above.
+
+**Does it work on Mac?** Yes, as a beta for Apple Silicon Macs.
+
+**Does it keep my voice recordings?** No. Dictation audio is not kept. See the privacy policy for details.
+
+**Who makes it?** Juskoe, founded by Aishwanth M S, Vishwajeeth Rao B and Govind D S in Bengaluru, India.

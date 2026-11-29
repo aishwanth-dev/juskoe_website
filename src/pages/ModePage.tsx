@@ -1,4 +1,4 @@
-﻿import { Helmet } from "react-helmet-async";
+import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -117,7 +117,7 @@ const ModePage = ({ mode }: { mode: ModeKey }) => {
   return (
     <>
       <Helmet>
-        <title>{title}</title>
+        <title>Juskoe</title>
         <meta name="description" content={description} />
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content={title} />

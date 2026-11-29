@@ -5,6 +5,7 @@
     { "source": "/checkout/", "destination": "/checkout/index.html" }
   ],
   "routes": [
+    { "src": "/download/windows", "dest": "/api/download-windows" },
     { "handle": "filesystem" },
     { "src": "/auth/(.*)", "dest": "/auth/$1" },
     { "src": "/checkout/(.*)", "dest": "/checkout/$1" },

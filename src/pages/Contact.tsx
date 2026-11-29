@@ -1,4 +1,4 @@
-﻿import { Helmet } from "react-helmet-async";
+import { Helmet } from "react-helmet-async";
 import { useState } from "react";
 import { Check, Linkedin, Mail, Phone, Send } from "lucide-react";
 import PageShell from "@/components/PageShell";
@@ -37,7 +37,7 @@ const Contact = () => {
   return (
     <>
       <Helmet>
-        <title>Contact Us | Juskoe</title>
+        <title>Juskoe</title>
         <meta name="description" content="Get in touch with the Juskoe team for support, billing questions, or feedback on our AI voice dictation app for Windows and macOS." />
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Contact Us | Juskoe" />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Monitor, NotebookPen, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Monitor, NotebookPen, Sparkles, Eye, EyeOff } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import { FIELD_INPUT, FIELD_LABEL, LINK_BUTTON } from "@/components/pages/PageBits";
 import Wordmark from "@/components/Wordmark";
@@ -83,7 +83,12 @@ const Login = () => {
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  // Supabase emails a 6-digit code after signUp, so the code is entered on this page
+  const [awaitingCode, setAwaitingCode] = useState(false);
+  const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +98,7 @@ const Login = () => {
   const pendingDownload = useMemo(hasPendingDownload, []);
 
   useEffect(() => {
-    document.title = "Sign in | Juskoe";
+    document.title = "Juskoe";
     return () => {
       document.title = "Juskoe";
     };
@@ -164,6 +169,11 @@ const Login = () => {
       setError("Enter your email and password.");
       return;
     }
+    const trimmedName = name.trim();
+    if (mode === "signup" && !trimmedName) {
+      setError("Enter your name.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -171,7 +181,11 @@ const Login = () => {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: trimmedEmail,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/web-callback` },
+          options: {
+            // Same shape the desktop app uses, so full_name lands in user metadata.
+            data: { full_name: trimmedName },
+            emailRedirectTo: `${window.location.origin}/auth/web-callback`,
+          },
         });
         if (signUpError) {
           setError(friendlyAuthError(signUpError.message, "signup"));
@@ -185,9 +199,10 @@ const Login = () => {
           return;
         }
         if (!data.session) {
-          setNotice(
-            `Check ${trimmedEmail} for a confirmation link. Once confirmed, come back and sign in.`
-          );
+          // Confirmation is on: Supabase just emailed a 6-digit code, so move to the in-page verification step.
+          setAwaitingCode(true);
+          setCode("");
+          setNotice(`We emailed a 6-digit code to ${trimmedEmail}. Enter it below to finish creating your account.`);
           setPassword("");
           return;
         }
@@ -206,6 +221,82 @@ const Login = () => {
       // Signed in → the session effect above resumes any pending download/upgrade.
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    const trimmedEmail = email.trim();
+    if (code.length < 6) {
+      setError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      // Supabase labels the emailed code differently depending on which
+      // template sent it: "signup" for a signup-confirmation code, "email" for
+      // a magic-link / OTP code. We cannot tell which one the project is
+      // configured for from the browser, so try "signup" first and retry once
+      // as "email" on any error before telling the user the code is bad.
+      const { error: signupTypeError } = await supabase.auth.verifyOtp({
+        email: trimmedEmail,
+        token: code,
+        type: "signup",
+      });
+
+      let failure = signupTypeError;
+      if (failure) {
+        const { error: emailTypeError } = await supabase.auth.verifyOtp({
+          email: trimmedEmail,
+          token: code,
+          type: "email",
+        });
+        failure = emailTypeError;
+      }
+
+      if (failure) {
+        setError(
+          "That code is incorrect or expired. Check the email again or request a new one."
+        );
+        return;
+      }
+
+      // Verified → verifyOtp returns a session, and the session effect above
+      // handles the redirect plus any pending download/upgrade. Nothing to do here.
+      setNotice("Verified. Setting up your account…");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not verify that code.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    // Guarded so a double tap cannot fire two resends and trip the rate limit.
+    if (submitting) return;
+    setError(null);
+    setNotice(null);
+
+    const trimmedEmail = email.trim();
+    setSubmitting(true);
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: trimmedEmail,
+      });
+      if (resendError) {
+        setError(friendlyAuthError(resendError.message, "signup"));
+        return;
+      }
+      setNotice(`New code sent to ${trimmedEmail}. It can take a moment to arrive.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send a new code.");
     } finally {
       setSubmitting(false);
     }
@@ -238,6 +329,8 @@ const Login = () => {
 
   const busy = loading || submitting || googleBusy;
   const isSignup = mode === "signup";
+  // Only ever reachable after a successful signUp, never in sign-in mode.
+  const showCodeStep = awaitingCode && isSignup;
 
   const switchMode = (next: Mode) => {
     if (next === mode) return;
@@ -346,6 +439,33 @@ const Login = () => {
           </h1>
           <p className="mt-2 min-h-[3rem] text-[15px] leading-6 text-[#4b4760]">{subtitle}</p>
 
+          {showCodeStep ? (
+            <form onSubmit={handleVerifyCode} noValidate className="mt-5">
+              <label htmlFor="login-code" className={FIELD_LABEL}>6-digit code</label>
+              <input
+                id="login-code"
+                name="code"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="123456"
+                disabled={busy}
+                className={`${FIELD_INPUT} text-center text-[22px] font-bold tracking-[0.4em]`}
+              />
+              <button type="submit" disabled={busy || code.length < 6} className="btn btn-purple mt-4 w-full disabled:cursor-progress disabled:opacity-70">
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {submitting ? "Verifying…" : "Verify and continue"}
+              </button>
+              <div className="mt-3 flex items-center justify-between">
+                <button type="button" onClick={handleResendCode} disabled={busy} className={LINK_BUTTON}>Resend code</button>
+                <button type="button" onClick={() => { setAwaitingCode(false); setCode(""); setError(null); setNotice(null); }} disabled={busy} className={LINK_BUTTON}>Use a different email</button>
+              </div>
+            </form>
+          ) : (
+            <>
           <button
             type="button"
             onClick={handleGoogle}
@@ -359,6 +479,12 @@ const Login = () => {
           <p className="my-5 text-center text-[13px] font-medium text-[#6b6780]">or use your email</p>
 
           <form onSubmit={handleEmailSubmit} noValidate>
+            {isSignup && (
+              <div className="mb-4">
+                <label htmlFor="login-name" className={FIELD_LABEL}>Name</label>
+                <input id="login-name" name="name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" disabled={busy} className={FIELD_INPUT} />
+              </div>
+            )}
             <div>
               <label htmlFor="login-email" className={FIELD_LABEL}>
                 Email
@@ -381,10 +507,11 @@ const Login = () => {
               <label htmlFor="login-password" className={FIELD_LABEL}>
                 Password
               </label>
+              <div className="relative">
               <input
                 id="login-password"
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete={isSignup ? "new-password" : "current-password"}
                 required
                 minLength={6}
@@ -392,8 +519,12 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={isSignup ? "At least 6 characters" : "Your password"}
                 disabled={busy}
-                className={FIELD_INPUT}
+                className={`${FIELD_INPUT} pr-12`}
               />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center text-[#6b6780] transition-colors duration-200 hover:text-[#17151d]">
+                  {showPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             {/* Same height in both modes: the hint and the reset link share one slot. */}
@@ -418,6 +549,8 @@ const Login = () => {
                   : "Sign in"}
             </button>
           </form>
+            </>
+          )}
 
           {/* Message slot: reserved so an error or notice does not push the card around. */}
           <div className="mt-4 min-h-[60px]">

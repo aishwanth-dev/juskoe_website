@@ -36,7 +36,7 @@ const AuthCallback = () => {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    document.title = "Signing you in | Juskoe";
+    document.title = "Juskoe";
     return () => {
       document.title = "Juskoe";
     };

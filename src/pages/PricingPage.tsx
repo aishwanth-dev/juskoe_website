@@ -7,7 +7,7 @@ import { Blend } from "@/components/home/shared";
 const PricingPage = () => (
   <>
     <Helmet>
-      <title>Juskoe pricing: Free and Pro</title>
+      <title>Juskoe</title>
       <meta
         name="description"
         content="Free: 10 AI uses and 15 Grammar uses per day, meeting notes up to 1 hour per week. Pro: unlimited voice, meeting notes up to 2 hours per day, and cloud sync."

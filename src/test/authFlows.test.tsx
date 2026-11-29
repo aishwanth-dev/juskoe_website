@@ -106,21 +106,24 @@ describe("Login", () => {
     expect(sb.signInWithPassword).toHaveBeenCalledWith({ email: "asha@example.com", password: "secret12" });
   });
 
-  it("sign up asks Supabase with the web-callback redirect and shows the confirmation notice when no session comes back", async () => {
+  it("sign up asks Supabase with the web-callback redirect and moves to the 6-digit code step when no session comes back", async () => {
     sb.signUp.mockResolvedValue({ data: { user: { identities: [{ id: "i1" }] }, session: null }, error: null });
     render(loginTree());
     fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Asha Rao" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "new@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret12" } });
     fireEvent.submit(screen.getByLabelText("Email").closest("form")!);
-    expect((await screen.findByRole("status")).textContent).toBe("Check new@example.com for a confirmation link. Once confirmed, come back and sign in.");
-    expect(sb.signUp).toHaveBeenCalledWith({ email: "new@example.com", password: "secret12", options: { emailRedirectTo: `${window.location.origin}/auth/web-callback` } });
+    expect((await screen.findByRole("status")).textContent).toBe("We emailed a 6-digit code to new@example.com. Enter it below to finish creating your account.");
+    expect(screen.getByLabelText("6-digit code")).toBeInTheDocument(); // the code is entered on this page
+    expect(sb.signUp).toHaveBeenCalledWith({ email: "new@example.com", password: "secret12", options: { data: { full_name: "Asha Rao" }, emailRedirectTo: `${window.location.origin}/auth/web-callback` } });
   });
 
   it("sign up with an address that already exists reports it and returns to sign-in mode", async () => {
     sb.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null });
     render(loginTree());
     fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Asha Rao" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "old@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret12" } });
     fireEvent.submit(screen.getByLabelText("Email").closest("form")!);

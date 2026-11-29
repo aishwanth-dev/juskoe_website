@@ -23,7 +23,7 @@ describe("organizationJsonLd", () => {
 
   it("is a plain Organization node that keeps the founders, slogan and logo", () => {
     expect(org["@type"]).toBe("Organization");
-    expect(org.founder).toHaveLength(2);
+    expect(org.founder).toHaveLength(3);
     expect(org.slogan).toBe("Just voice. Nothing else.");
     expect(org.logo).toBe("https://juskoe.com/juskoe-logo.png");
     // (the old studio name is built from two pieces, so the repo-wide "no such text" guard does not trip on this file)

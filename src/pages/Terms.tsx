@@ -100,7 +100,7 @@ Our total liability shall not exceed the amount you paid for the Software in the
   return (
     <>
       <Helmet>
-        <title>Terms of Service | Juskoe</title>
+        <title>Juskoe</title>
         <meta name="description" content="The terms governing your use of Juskoe's voice dictation software, Free and Pro plans, and account responsibilities." />
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Terms of Service | Juskoe" />

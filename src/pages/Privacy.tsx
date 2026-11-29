@@ -1,4 +1,4 @@
-﻿import { Helmet } from "react-helmet-async";
+import { Helmet } from "react-helmet-async";
 import PageShell from "@/components/PageShell";
 import { LegalSection } from "@/components/pages/PageBits";
 
@@ -129,7 +129,7 @@ const Privacy = () => {
   return (
     <>
       <Helmet>
-        <title>Privacy Policy | Juskoe</title>
+        <title>Juskoe</title>
         <meta name="description" content="What Juskoe does with your voice, your text and your data, in plain words: dictation, meetings, memory, Pro cloud sync, usage counts and deletion." />
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Privacy Policy | Juskoe" />

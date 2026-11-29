@@ -1,16 +1,28 @@
-﻿import { toast } from "sonner";
+import { toast } from "sonner";
 import { getSession } from "@/lib/supabase";
 import { recordDownload } from "@/lib/stats";
 
 /**
- * Canonical Windows installer location: the latest GitHub release of the
- * Windows app. Releases are published there, so shipping a new build does not
- * require a site deploy.
+ * Canonical Windows installer URL.
  *
- * This is a release page rather than a direct file, so `openViaAnchor` opens it
- * in a new tab and the visitor picks the installer from the release assets.
+ * A stable URL on our own domain: visitors never see a GitHub URL or account
+ * name in the link they click.
+ *
+ * `vercel.json` routes this path to the serverless function in
+ * `api/download-windows.js`. That function reads `latest.yml` from the latest
+ * release of `juskoeapp/juskoe.app`, extracts the versioned installer
+ * filename from it, and 302s to that asset. The installer bytes then travel
+ * straight from GitHub to the browser — Vercel never proxies the file.
+ *
+ * Because the filename is discovered at request time, publishing a new release
+ * needs no website change and no extra asset upload.
+ *
+ * `openViaAnchor` must NOT set a `download` attribute: this anchor is
+ * same-origin but redirects cross-origin, where browsers ignore `download`,
+ * and GitHub serves release assets with a download disposition anyway, so a
+ * plain anchor click transfers the file correctly.
  */
-export const DOWNLOAD_URL = "https://github.com/juskoeapp/juskoe.app/releases/download/v1.0.0/Juskoe-Setup-1.0.0.exe";
+export const DOWNLOAD_URL = "https://juskoe.com/download/windows";
 
 /** macOS (Apple Silicon) installer location: the latest GitHub release of the Mac app. */
 export const MAC_DOWNLOAD_URL = "https://github.com/juskoeapp/juskoemac/releases/latest";
@@ -32,7 +44,7 @@ export const rememberDownloadIntent = (target: DownloadTarget = "windows") => {
   try {
     sessionStorage.setItem(RESUME_KEY, target);
   } catch {
-    /* storage disabled, the user simply clicks Download again once signed in */
+    /* storage disabled — the user simply clicks Download again once signed in */
   }
 };
 
@@ -72,7 +84,8 @@ const openViaAnchor: OpenUrl = (url) => {
   const link = document.createElement("a");
   link.href = url;
   link.rel = "noopener noreferrer";
-  link.target = "_blank";
+  // The Windows redirect is same-origin; the Mac release page is not and opens in a new tab.
+  if (!url.startsWith("https://juskoe.com/")) link.target = "_blank";
   link.style.display = "none";
   document.body.appendChild(link);
   link.click();
@@ -82,7 +95,7 @@ const openViaAnchor: OpenUrl = (url) => {
 /** Starts the installer download right now, no auth check. Returns the URL used. */
 export const startDownload = (open: OpenUrl = openViaAnchor): string => {
   open(DOWNLOAD_URL);
-  // Count the download. Fire-and-forget; never blocks the transfer.
+  // Count the completed download. Fire-and-forget; never blocks the transfer.
   void recordDownload("windows");
   return DOWNLOAD_URL;
 };
@@ -90,8 +103,7 @@ export const startDownload = (open: OpenUrl = openViaAnchor): string => {
 /** Starts the Mac installer download right now, no auth check. Returns the URL used. */
 export const startMacDownload = (open: OpenUrl = openViaAnchor): string => {
   open(MAC_DOWNLOAD_URL);
-  // Count the download as a Mac download. The record_download RPC accepts
-  // windows, mac and linux (supabase/stats.sql); anything else is stored as windows.
+  // Count the completed download. Fire-and-forget; never blocks the transfer.
   void recordDownload("mac");
   return MAC_DOWNLOAD_URL;
 };
@@ -108,13 +120,13 @@ export interface RequestDownloadOptions {
 }
 
 const successToastDescription = (target: DownloadTarget): string =>
-  target === "mac" ? "Juskoe for macOS (Apple Silicon)." : "Juskoe 1.0.1 for Windows.";
+  target === "mac" ? "Juskoe for macOS (Apple Silicon)." : "Juskoe for Windows.";
 
 /**
  * The single entry point behind every Download button on the site.
  *
- * Signed out â†’ remembers the intent and sends the user to /login.
- * Signed in  â†’ starts the download immediately.
+ * Signed out → remembers the intent and sends the user to /login.
+ * Signed in  → starts the download immediately.
  *
  * Resolves to true only when the download actually started.
  */
@@ -141,7 +153,7 @@ export const requestDownload = async (
   else startDownload(options.open);
 
   if (notify) {
-    toast.success("Your download is startingâ€¦", {
+    toast.success("Your download is starting…", {
       description: successToastDescription(target),
     });
   }
@@ -150,7 +162,7 @@ export const requestDownload = async (
 
 /**
  * Finishes a download the visitor asked for before signing in. Safe to call on
- * every auth success, a no-op when nothing is pending.
+ * every auth success — a no-op when nothing is pending.
  */
 export const resumePendingDownload = (options: RequestDownloadOptions = {}): boolean => {
   const target = takeDownloadIntent();
@@ -160,11 +172,9 @@ export const resumePendingDownload = (options: RequestDownloadOptions = {}): boo
   else startDownload(options.open);
 
   if (options.notify ?? true) {
-    toast.success("Your download is startingâ€¦", {
+    toast.success("Your download is starting…", {
       description: successToastDescription(target),
     });
   }
   return true;
 };
-
-
