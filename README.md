@@ -1,73 +1,28 @@
-# Welcome to your Lovable project
+# Juskoe website
 
-## Project info
+Public marketing site for Juskoe 1.0.1 (Windows and macOS). Built by Aishwanth M S (CEO & Founder) and Vishwajeeth Rao B (Co-Founder) in Bengaluru, India.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Stack: Vite, React, TypeScript, Tailwind CSS, shadcn/ui, framer-motion, Supabase (auth, plans, public counters), Razorpay checkout.
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Scripts
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev       # local dev server on port 8080
+npm run build     # production build into dist/
+npm run preview   # serve the production build
+npm test          # vitest
 ```
 
-**Edit a file directly in GitHub**
+## Where things are
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- `src/pages/Index.tsx`: home page and SEO (title, meta, JSON-LD).
+- `src/components/aura/`: the aura blob. `AuraCanvas.tsx` is a WebGL port of the desktop app's shader (loaded lazily), `AuraBlob.tsx` falls back to a CSS version for reduced motion or when WebGL is missing.
+- `src/components/`: Hero, VoiceDemo (interactive Win + Alt demo), CorrectionScroll, FeatureStory, MeetingsSection, AskSection, BentoSection, AppsCluster, Pricing, Platforms, FAQ, CTA, Footer.
+- `src/lib/download.ts`: download links (GitHub releases), sign-in gate and tracking. The Mac button records platform `mac`.
+- `src/lib/stats.ts`: the only live numbers on the site (member and Pro member counts from Supabase RPCs).
+- `REDESIGN_NOTES.md`: design notes for the v1.0.1 redesign.
 
-**Use GitHub Codespaces**
+## Content rules
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Only real product facts. No invented customers, reviews, ratings or user counts. No long dashes in site copy.

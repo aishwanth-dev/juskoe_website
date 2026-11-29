@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Monitor, NotebookPen, Sparkles } from "lucide-react";
+import PageShell from "@/components/PageShell";
+import { FIELD_INPUT, FIELD_LABEL, LINK_BUTTON } from "@/components/pages/PageBits";
 import Wordmark from "@/components/Wordmark";
+import logo from "@/assets/juskoe-logo.png";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import { hasPendingDownload, resumePendingDownload } from "@/lib/download";
@@ -67,25 +70,11 @@ const friendlyAuthError = (raw: string, mode: Mode): string => {
   return raw || (mode === "signup" ? "Could not create your account." : "Could not sign you in.");
 };
 
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "11px 12px",
-  borderRadius: 10,
-  border: "1px solid rgba(46,45,45,0.15)",
-  background: "#ffffff",
-  color: "#2e2d2d",
-  fontSize: 14,
-  fontFamily: "inherit",
-  outline: "none",
-};
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: 12,
-  fontWeight: 700,
-  color: "rgba(46,45,45,0.6)",
-  marginBottom: 6,
-};
+const BENEFITS = [
+  { icon: Sparkles, title: "Free plan needs no card", text: "Start with a real free plan and upgrade only if you want more." },
+  { icon: NotebookPen, title: "Notes and meetings in one place", text: "Your voice notes and meeting notes stay together in your account." },
+  { icon: Monitor, title: "Windows and macOS", text: "Sign in once and download Juskoe for your computer." },
+];
 
 const Login = () => {
   const navigate = useNavigate();
@@ -104,7 +93,7 @@ const Login = () => {
   const pendingDownload = useMemo(hasPendingDownload, []);
 
   useEffect(() => {
-    document.title = "Sign in — Juskoe";
+    document.title = "Sign in | Juskoe";
     return () => {
       document.title = "Juskoe";
     };
@@ -130,7 +119,7 @@ const Login = () => {
   useEffect(() => {
     if (loading || !session) return;
 
-    // A pending download fires right here — an anchor click, so it does not
+    // A pending download fires right here, an anchor click, so it does not
     // navigate away and the upgrade intent below still gets its turn.
     resumePendingDownload();
 
@@ -248,351 +237,236 @@ const Login = () => {
   };
 
   const busy = loading || submitting || googleBusy;
+  const isSignup = mode === "signup";
+
+  const switchMode = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
+    setError(null);
+    setNotice(null);
+  };
+
+  const subtitle = pendingDownload
+    ? isSignup
+      ? "Create your account and your download starts automatically."
+      : "Sign in and your download starts automatically."
+    : isSignup
+      ? "Free to start. Sync your notes and download Juskoe."
+      : "Manage your plan, sync your notes and download Juskoe.";
+
+  const rise = (delay: number) =>
+    reduceMotion
+      ? { initial: false as const }
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+        };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#faf9ff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-      }}
-    >
-      <motion.main
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        style={{
-          width: "100%",
-          maxWidth: 420,
-          background: "#ffffff",
-          border: "1px solid rgba(124,58,237,0.12)",
-          boxShadow: "0 4px 24px rgba(124,58,237,0.08)",
-          borderRadius: 16,
-          padding: 32,
-        }}
-      >
-        <Link
-          to="/"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            textDecoration: "none",
-            marginBottom: 24,
-          }}
-        >
-          <img
-            src="/juskoe-mark.png"
-            alt="Juskoe logo"
-            style={{ height: 28, width: 28 }}
-            draggable={false}
-          />
-          <Wordmark size={20} />
-        </Link>
-
-        <h1
-          style={{
-            fontSize: 26,
-            fontWeight: 800,
-            letterSpacing: "-0.02em",
-            color: "#2e2d2d",
-            marginBottom: 8,
-          }}
-        >
-          {mode === "signup" ? "Create your Juskoe account" : "Sign in to Juskoe"}
-        </h1>
-        <p style={{ fontSize: 14, lineHeight: 1.7, color: "rgba(46,45,45,0.6)", marginBottom: 24 }}>
-          {pendingDownload
-            ? "Sign in and your download starts automatically."
-            : "Manage your plan, sync your notes and download Juskoe for Windows."}
-        </p>
-
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={busy}
-          style={{
-            width: "100%",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 10,
-            padding: "12px 20px",
-            borderRadius: 10,
-            border: "1px solid rgba(46,45,45,0.15)",
-            background: "#ffffff",
-            color: "#2e2d2d",
-            fontSize: 14,
-            fontWeight: 700,
-            cursor: busy ? "progress" : "pointer",
-            opacity: busy ? 0.65 : 1,
-            transition: "background-color 0.2s, border-color 0.2s",
-          }}
-          onMouseEnter={(e) => {
-            if (busy) return;
-            e.currentTarget.style.backgroundColor = "rgba(124,58,237,0.06)";
-            e.currentTarget.style.borderColor = "rgba(124,58,237,0.35)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "#ffffff";
-            e.currentTarget.style.borderColor = "rgba(46,45,45,0.15)";
-          }}
-        >
-          {googleBusy ? (
-            <Loader2 style={{ width: 16, height: 16 }} className="animate-spin" />
-          ) : (
-            <GoogleIcon />
-          )}
-          {googleBusy ? "Opening Google…" : "Continue with Google"}
-        </button>
-
-        {/* Divider */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            margin: "20px 0",
-          }}
-        >
-          <span style={{ flex: 1, height: 1, background: "rgba(46,45,45,0.1)" }} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(46,45,45,0.35)", letterSpacing: "0.08em" }}>
-            OR
+    <PageShell layout="bare" footer={false}>
+      <div className="relative mx-auto grid w-full max-w-[1180px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16">
+        {/* Brand panel (large screens only) */}
+        <motion.div {...rise(0.1)} className="hidden max-w-[540px] lg:block">
+          <span className="inline-flex items-center rounded-full bg-white/70 px-4 py-2 text-[12.5px] font-bold uppercase tracking-[0.16em] text-[#3320c9] shadow-[0_8px_24px_-12px_rgba(40,30,160,0.5)] backdrop-blur">
+            Your Juskoe account
           </span>
-          <span style={{ flex: 1, height: 1, background: "rgba(46,45,45,0.1)" }} />
-        </div>
+          <p className="cond mt-6 text-[clamp(3.4rem,5.6vw,5.4rem)] text-[#111]" aria-hidden="true">
+            {isSignup ? (
+              <>
+                <span className="block">Create your</span>
+                <span className="block text-[#3320c9]">account.</span>
+              </>
+            ) : (
+              <>
+                <span className="block">Welcome</span>
+                <span className="block text-[#3320c9]">back.</span>
+              </>
+            )}
+          </p>
+          <p className="mt-6 max-w-[30rem] text-[17px] leading-relaxed text-[#2f2c44]">
+            {pendingDownload
+              ? "One quick step and your download starts on its own."
+              : "One account for your plan, your synced notes and your downloads."}
+          </p>
 
-        <form onSubmit={handleEmailSubmit} noValidate>
-          <div style={{ marginBottom: 14 }}>
-            <label htmlFor="login-email" style={labelStyle}>
-              Email
-            </label>
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              disabled={busy}
-              style={inputStyle}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "rgba(124,58,237,0.55)";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.12)";
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = "rgba(46,45,45,0.15)";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            />
-          </div>
+          <ul className="mt-9 space-y-3">
+            {BENEFITS.map(({ icon: Icon, title, text }) => (
+              <li
+                key={title}
+                className="flex items-start gap-4 rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-40px_rgba(60,40,180,0.5)]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#f5f3ff] text-[#3a22d8]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="block">
+                  <span className="block text-[16px] font-semibold text-[#17151d]">{title}</span>
+                  <span className="mt-0.5 block text-[14px] leading-relaxed text-[#4b4760]">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
 
-          <div style={{ marginBottom: 18 }}>
-            <label htmlFor="login-password" style={labelStyle}>
-              Password
-            </label>
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "signup" ? "At least 6 characters" : "Your password"}
-              disabled={busy}
-              style={inputStyle}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "rgba(124,58,237,0.55)";
-                e.currentTarget.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.12)";
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = "rgba(46,45,45,0.15)";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy}
-            style={{
-              width: "100%",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              padding: "12px 20px",
-              borderRadius: 10,
-              border: "none",
-              background: "linear-gradient(135deg, #7C3AED, #5b21b6)",
-              color: "#ffffff",
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: busy ? "progress" : "pointer",
-              opacity: busy ? 0.7 : 1,
-              transition: "box-shadow 0.2s, opacity 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              if (!busy) e.currentTarget.style.boxShadow = "0 12px 32px rgba(124,58,237,0.28)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.boxShadow = "none";
-            }}
-          >
-            {submitting && <Loader2 style={{ width: 16, height: 16 }} className="animate-spin" />}
-            {submitting
-              ? mode === "signup"
-                ? "Creating account…"
-                : "Signing in…"
-              : mode === "signup"
-                ? "Create account"
-                : "Sign in"}
-          </button>
-        </form>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            marginTop: 14,
-            flexWrap: "wrap",
-          }}
+        {/* Form card */}
+        <motion.div
+          {...rise(0)}
+          className="w-full max-w-[460px] justify-self-center rounded-[32px] bg-white p-6 shadow-[0_30px_70px_-40px_rgba(60,40,180,0.5)] sm:p-9 lg:justify-self-end"
         >
+          <Link to="/" aria-label="Juskoe home" className="inline-flex cursor-pointer items-center gap-2.5">
+            <img src={logo} alt="" width={36} height={36} className="block h-9 w-9" draggable={false} />
+            <Wordmark size={24} />
+          </Link>
+
+          {/* Sign in / sign up switch */}
+          <div role="group" aria-label="Sign in or create an account" className="relative mt-6 grid grid-cols-2 rounded-[18px] bg-[#f5f3ff] p-1">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[14px] bg-white shadow-[0_6px_16px_-8px_rgba(60,40,180,0.45)] transition-transform duration-300 ease-out"
+              style={{ transform: isSignup ? "translateX(100%)" : "translateX(0)" }}
+            />
+            {(["signin", "signup"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => switchMode(m)}
+                disabled={busy}
+                aria-pressed={mode === m}
+                className={`relative z-10 h-11 cursor-pointer rounded-[14px] text-[15px] font-semibold transition-colors duration-200 disabled:cursor-progress ${
+                  mode === m ? "text-[#3320c9]" : "text-[#6b6780] hover:text-[#17151d]"
+                }`}
+              >
+                {m === "signin" ? "Sign in" : "Sign up"}
+              </button>
+            ))}
+          </div>
+
+          <h1 className="cond mt-7 text-[clamp(1.7rem,6.4vw,2.1rem)] text-[#111]">
+            {isSignup ? "Create your account" : "Sign in to Juskoe"}
+          </h1>
+          <p className="mt-2 min-h-[3rem] text-[15px] leading-6 text-[#4b4760]">{subtitle}</p>
+
           <button
             type="button"
-            onClick={() => {
-              setMode(mode === "signup" ? "signin" : "signup");
-              setError(null);
-              setNotice(null);
-            }}
+            onClick={handleGoogle}
             disabled={busy}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              fontSize: 13,
-              fontWeight: 600,
-              color: "#7C3AED",
-              cursor: busy ? "progress" : "pointer",
-              fontFamily: "inherit",
-            }}
+            className="btn btn-white mt-5 w-full ring-1 ring-black/10 disabled:cursor-progress disabled:opacity-60"
           >
-            {mode === "signup" ? "Already have an account? Sign in" : "New here? Create an account"}
+            {googleBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <GoogleIcon />}
+            {googleBusy ? "Opening Google…" : "Continue with Google"}
           </button>
 
-          {mode === "signin" && (
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={busy}
-              style={{
-                background: "none",
-                border: "none",
-                padding: 0,
-                fontSize: 13,
-                fontWeight: 500,
-                color: "rgba(46,45,45,0.55)",
-                cursor: busy ? "progress" : "pointer",
-                fontFamily: "inherit",
-              }}
-            >
-              Forgot password?
+          <p className="my-5 text-center text-[13px] font-medium text-[#6b6780]">or use your email</p>
+
+          <form onSubmit={handleEmailSubmit} noValidate>
+            <div>
+              <label htmlFor="login-email" className={FIELD_LABEL}>
+                Email
+              </label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={busy}
+                className={FIELD_INPUT}
+              />
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="login-password" className={FIELD_LABEL}>
+                Password
+              </label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isSignup ? "At least 6 characters" : "Your password"}
+                disabled={busy}
+                className={FIELD_INPUT}
+              />
+            </div>
+
+            {/* Same height in both modes: the hint and the reset link share one slot. */}
+            <div className="flex h-10 items-center">
+              {isSignup ? (
+                <p className="text-[13px] text-[#6b6780]">Use at least 6 characters.</p>
+              ) : (
+                <button type="button" onClick={handleReset} disabled={busy} className={LINK_BUTTON}>
+                  Forgot password?
+                </button>
+              )}
+            </div>
+
+            <button type="submit" disabled={busy} className="btn btn-purple mb-1 w-full disabled:cursor-progress disabled:opacity-70">
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {submitting
+                ? isSignup
+                  ? "Creating account…"
+                  : "Signing in…"
+                : isSignup
+                  ? "Create account"
+                  : "Sign in"}
             </button>
-          )}
-        </div>
+          </form>
 
-        {loading && !submitting && !googleBusy && (
-          <p
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 12,
-              color: "rgba(46,45,45,0.5)",
-              marginTop: 14,
-            }}
-          >
-            <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
-            Checking your session…
-          </p>
-        )}
+          {/* Message slot: reserved so an error or notice does not push the card around. */}
+          <div className="mt-4 min-h-[60px]">
+            {loading && !submitting && !googleBusy && !error && !notice && (
+              <p className="flex items-center gap-2 px-1 py-2 text-[13px] text-[#6b6780]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Checking your session…
+              </p>
+            )}
 
-        {notice && (
-          <div
-            role="status"
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 8,
-              marginTop: 16,
-              padding: "10px 12px",
-              borderRadius: 8,
-              background: "rgba(5,150,105,0.06)",
-              border: "1px solid rgba(5,150,105,0.2)",
-            }}
-          >
-            <CheckCircle2
-              style={{ width: 16, height: 16, color: "#059669", flexShrink: 0, marginTop: 1 }}
-            />
-            <span style={{ fontSize: 13, color: "#047857", lineHeight: 1.5 }}>{notice}</span>
+            {notice && (
+              <div role="status" className="flex items-start gap-2.5 rounded-[16px] bg-emerald-50 px-4 py-3">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span className="text-[13.5px] leading-relaxed text-emerald-900">{notice}</span>
+              </div>
+            )}
+
+            {error && (
+              <div role="alert" className="mt-2 flex items-start gap-2.5 rounded-[16px] bg-red-50 px-4 py-3 first:mt-0">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                <span className="text-[13.5px] leading-relaxed text-red-900">{error}</span>
+              </div>
+            )}
           </div>
-        )}
 
-        {error && (
-          <div
-            role="alert"
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 8,
-              marginTop: 16,
-              padding: "10px 12px",
-              borderRadius: 8,
-              background: "rgba(220,38,38,0.06)",
-              border: "1px solid rgba(220,38,38,0.2)",
-            }}
-          >
-            <AlertCircle style={{ width: 16, height: 16, color: "#dc2626", flexShrink: 0, marginTop: 1 }} />
-            <span style={{ fontSize: 13, color: "#b91c1c", lineHeight: 1.5 }}>{error}</span>
+          <div className="mt-3 rounded-[18px] bg-[#f5f3ff] px-4 py-3">
+            <p className="text-[13.5px] leading-relaxed text-[#4b4760]">
+              The free plan needs no card. By continuing you agree to our{" "}
+              <Link to="/terms" className="font-semibold text-[#3320c9] hover:underline">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link to="/privacy" className="font-semibold text-[#3320c9] hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </div>
-        )}
 
-        <p style={{ fontSize: 12, color: "rgba(46,45,45,0.45)", lineHeight: 1.6, marginTop: 24 }}>
-          By continuing you agree to our{" "}
-          <Link to="/terms" style={{ color: "#7C3AED", fontWeight: 600 }}>
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link to="/privacy" style={{ color: "#7C3AED", fontWeight: 600 }}>
-            Privacy Policy
+          <Link
+            to="/"
+            className="mt-5 inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] font-semibold text-[#4b4760] transition-colors duration-200 hover:text-[#17151d]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
           </Link>
-          .
-        </p>
-
-        <Link
-          to="/"
-          style={{
-            display: "inline-block",
-            marginTop: 16,
-            fontSize: 13,
-            color: "rgba(46,45,45,0.55)",
-            textDecoration: "none",
-            fontWeight: 500,
-          }}
-        >
-          ← Back to home
-        </Link>
-      </motion.main>
-    </div>
+        </motion.div>
+      </div>
+    </PageShell>
   );
 };
 

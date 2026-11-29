@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  *
  * `startProCheckout` must resolve the entitlement fresh and refuse to touch the
  * `create-subscription` edge function when the caller is already Pro. That call
- * is the point of no return — it is what creates a Razorpay subscription the
+ * is the point of no return, it is what creates a Razorpay subscription the
  * customer can then be charged for a second time.
  */
 const mocks = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ const { startProCheckout } = await import("@/lib/checkout");
 
 const SESSION = {
   access_token: "token-abc",
-  user: { id: "user-1", email: "paid@juskoe.in" },
+  user: { id: "user-1", email: "paid@juskoe.com" },
 };
 
 const proEntitlement = {
@@ -63,7 +63,7 @@ beforeEach(() => {
 const createSubscriptionCalls = () =>
   fetchMock.mock.calls.filter(([url]) => String(url).includes("create-subscription"));
 
-describe("startProCheckout — already-Pro guard", () => {
+describe("startProCheckout, already-Pro guard", () => {
   it("never calls create-subscription for a user who is already Pro", async () => {
     mocks.resolveEntitlement.mockResolvedValue(proEntitlement);
     const onAlreadyPro = vi.fn();
@@ -90,7 +90,7 @@ describe("startProCheckout — already-Pro guard", () => {
   });
 
   it("holds the line even when the profile write has not landed yet", async () => {
-    // Pro honoured from the subscription row alone — still no second checkout.
+    // Pro honoured from the subscription row alone, still no second checkout.
     mocks.resolveEntitlement.mockResolvedValue({ ...proEntitlement, source: "profile" });
 
     const started = await startProCheckout({ onAlreadyPro: vi.fn() });

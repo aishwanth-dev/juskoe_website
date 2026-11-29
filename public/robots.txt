@@ -49,4 +49,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://juskoe.in/sitemap.xml
+Sitemap: https://juskoe.com/sitemap.xml

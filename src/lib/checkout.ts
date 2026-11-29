@@ -82,7 +82,7 @@ export const rememberCheckoutIntent = (plan: PlanType = "pro_monthly") => {
   try {
     sessionStorage.setItem(RESUME_KEY, plan);
   } catch {
-    /* storage disabled — the user simply lands on /account instead */
+    /* storage disabled, the user simply lands on /account instead */
   }
 };
 
@@ -147,7 +147,7 @@ export const startProCheckout = async (
   const entitlement = await resolveEntitlement(session.user?.id ?? null);
   if (entitlement.isPro) {
     toast.info("You're already on Pro", {
-      description: "Your Pro plan is active — nothing more to pay.",
+      description: "Your Pro plan is active, nothing more to pay.",
     });
     if (options.onAlreadyPro) options.onAlreadyPro();
     else window.location.assign("/account");
@@ -226,7 +226,7 @@ let cancelInFlight = false;
  * Cancels the signed-in user's Pro subscription immediately.
  *
  * Mirrors the desktop app's cancel flow exactly (same edge function, same
- * "immediate" semantics — Razorpay is cancelled and the profile drops to
+ * "immediate" semantics, Razorpay is cancelled and the profile drops to
  * `free` right away, there is no "access until period end" grace window).
  * Both clients call the identical `cancel-subscription` function, so the
  * result is consistent no matter which one the user cancels from.

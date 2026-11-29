@@ -1,77 +1,70 @@
 # Juskoe
 
-> Juskoe is a system-wide AI voice dictation and voice-to-text desktop application for
-> Windows and macOS. Speak naturally in any application and Juskoe converts your speech into
-> formatted, polished text at your cursor.
+> Juskoe is a voice layer for Windows and macOS. Hold a shortcut, speak, and the text appears
+> at your cursor with correct punctuation, lists and paragraphs. Version 1.0.1.
+> Tagline: Just voice. Nothing else.
 
-Note: "Juskoe" is not related to the Filipino/Tagalog slang expression "jusko"/"juskoe"
-(an exclamation derived from "Diyos ko", meaning "my God"). Juskoe is the name of this
-software product, developed by 16xStudios.
+Note: "Juskoe" is not related to the Filipino/Tagalog expression "jusko". It is the name of this
+software product, built in Bengaluru, India.
 
-## What Juskoe Is
+## What Juskoe is
 
 - A desktop application (not a web app, not a browser extension) for Windows and macOS.
-- Works system-wide: any text field in any application (email clients, IDEs, chat apps,
-  word processors, browsers) can receive dictated text.
-- Converts speech to text locally, then optionally routes text through an AI engine for
-  formatting, grammar correction, or rewriting depending on which mode is active.
-- Built and maintained by 16xStudios.
+- It pastes at your cursor, so it works wherever you can paste text. Windows blocks pasting into
+  windows that run as administrator; Juskoe tells you and leaves the text on the clipboard.
+- Built by two founders: Aishwanth M S (CEO & Founder) and Vishwajeeth Rao B (Co-Founder), in Bengaluru, India.
 
-## Modes
+## Features in 1.0.1
 
-Juskoe has three primary dictation modes, plus a fourth transform mode:
+- Universal voice (Win + Alt on Windows, Cmd + Option on macOS): hold to speak, double tap to lock,
+  tap to stop. Writes anywhere with correct punctuation, lists and paragraphs.
+- AI mode: one shortcut, no mode switching. It routes your voice to dictation, grammar fix,
+  rewrite of selected text, a question, or writing.
+- Voice notes (Alt + N): saved to a notes library with All, Personal and Meetings views, search,
+  edit history and pins.
+- Meetings (Alt + M): in person or online (Zoom, Meet, Teams). Live transcript, speaker names read
+  from the call window when it shows them, summary, decisions and action items, and Ask AI about the
+  meeting. Online meetings work on Windows today; macOS supports in person meetings.
+- Ask Juskoe: a chat over your own meetings, notes, requests and memories, with sources. If the answer
+  is not in your records it says so.
+- Memory and context: facts from your notes and meetings make AI mode writing more personal.
+- Export a meeting summary and transcript as PDF, Word, Markdown or a text file.
+- Pro cloud sync of notes, meetings and memories (off until you switch it on).
 
-- **AI Mode (hotkey F7)** — speak an intent ("write a professional email about Q4 results")
-  and Juskoe generates fully formatted output pasted at the cursor. Used for drafting emails,
-  messages, code snippets, prompts, and structured plans.
-- **Grammar Mode (hotkey F8)** — speak naturally, including filler words ("umm", "uhh"), and
-  Juskoe outputs clean, grammatically correct text with fixed spelling, punctuation, and
-  capitalization.
-- **Notes Mode (hotkey F9)** — speak freely to capture ideas, to-do lists, or meeting notes;
-  output is formatted into readable notes and saved to a local notes library (cloud sync on
-  Pro).
-- **Rewrite Mode (select text + F7)** — select existing text in any app, then speak an
-  instruction ("make this more professional", "translate to Spanish", "summarize in 3
-  bullets") to transform the selection in place.
+## Privacy
 
-## Key Features
+- Juskoe listens only while you hold or lock the shortcut, or while a meeting you started is recording.
+- Dictation audio is not saved. Meeting audio is deleted once its transcript is ready.
+- Usage counts never include what you said or wrote, and can be turned off.
+- Settings, Privacy, Delete all my data removes your library, backups and cloud copy.
 
-- Custom dictionaries (user-added words/names/jargon)
-- Text snippets (saved reusable text blocks)
-- Local notes library
-- App-aware formatting (output style adapts to the target application)
-- Multi-language speech recognition
-- Cloud sync of dictionary, snippets, notes, and settings (Pro only)
+## Plans
 
-## Pricing
+- Free: 10 AI uses per day, 15 Grammar uses per day, meeting notes up to 1 hour per week.
+- Pro: unlimited voice, meeting notes up to 2 hours per day, cloud sync.
+  $10 per month, or $8 per month billed annually. In India: Rs 359 per month, or Rs 300 per month
+  billed annually.
 
-Juskoe has two plans:
+## Platforms
 
-- **Free — $0/forever.** 25 total uses/day (10 AI Mode uses via F7, 15 Grammar Mode uses via
-  F8), 200 combined uses/month. Includes local dictionary, local snippets, local notes,
-  app-aware formatting, and limited prompt generation. No cloud sync.
-- **Pro — $10/month (or $8/month billed annually).** Unlimited AI Mode and Grammar Mode
-  usage, longer/more detailed outputs, priority processing, cloud sync across devices for
-  dictionary/snippets/notes, higher-quality rewrites, advanced prompt generation, and early
-  access to new features.
+- Windows 10 and later (available).
+- macOS on Apple Silicon (beta).
 
-Pricing in India is shown in INR (₹359/month, ₹300/month billed annually) based on device
-timezone.
+## Downloads
 
-## Supported Platforms
-
-- Windows 10 and later
-- macOS 12 and later
+- Windows: https://github.com/juskoeapp/juskoe.app/releases/latest
+- macOS: https://github.com/juskoeapp/juskoemac/releases/latest
 
 ## Links
 
-- Homepage: https://juskoe.in
-- About / team: https://juskoe.in/about
-- AI Mode: https://juskoe.in/modes/ai
-- Grammar Mode: https://juskoe.in/modes/grammar
-- Notes Mode: https://juskoe.in/modes/notes
-- Rewrite Mode: https://juskoe.in/modes/rewrite
-- Pricing: https://juskoe.in/#pricing
-- Contact: https://juskoe.in/contact
-- Privacy Policy: https://juskoe.in/privacy
-- Terms of Service: https://juskoe.in/terms
+- Homepage: https://juskoe.com
+- About and team: https://juskoe.com/about
+- Pricing: https://juskoe.com/pricing
+- Download: https://juskoe.com/download
+- AI mode: https://juskoe.com/modes/ai
+- Grammar fix: https://juskoe.com/modes/grammar
+- Voice notes: https://juskoe.com/modes/notes
+- Rewrite: https://juskoe.com/modes/rewrite
+- Contact: https://juskoe.com/contact
+- Privacy policy: https://juskoe.com/privacy
+- Terms of service: https://juskoe.com/terms

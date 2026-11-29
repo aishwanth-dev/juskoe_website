@@ -1,22 +1,19 @@
-import { toast } from "sonner";
+﻿import { toast } from "sonner";
 import { getSession } from "@/lib/supabase";
 import { recordDownload } from "@/lib/stats";
 
 /**
- * Canonical Windows installer URL.
+ * Canonical Windows installer location: the latest GitHub release of the
+ * Windows app. Releases are published there, so shipping a new build does not
+ * require a site deploy.
  *
- * Hosted on Firebase Storage rather than bundled in the site's `public/`
- * folder, so shipping a new build does not require a site deploy.
- *
- * Because this is cross-origin, `openViaAnchor` must NOT set a `download`
- * attribute: browsers ignore `download` for cross-origin URLs, and Firebase
- * already serves the object with a download disposition via `alt=media`, so a
- * plain anchor click transfers the file correctly.
+ * This is a release page rather than a direct file, so `openViaAnchor` opens it
+ * in a new tab and the visitor picks the installer from the release assets.
  */
-export const DOWNLOAD_URL = "https://firebasestorage.googleapis.com/v0/b/juskoe-7698d.firebasestorage.app/o/Juskoe%20Setup%201.0.0.exe?alt=media&token=f72ce8d0-30d5-408d-bee5-958d922bff6d";
+export const DOWNLOAD_URL = "https://github.com/juskoeapp/juskoe.app/releases/download/v1.0.0/Juskoe-Setup-1.0.0.exe";
 
-// Mac ARM64 .dmg installer (macOS 12+, Apple Silicon optimized).
-export const MAC_DOWNLOAD_URL = "https://firebasestorage.googleapis.com/v0/b/juskoe-7698d.firebasestorage.app/o/Juskoe-1.0.0-arm64.dmg?alt=media&token=77138c2d-2d40-4542-a15e-47250b260a7c";
+/** macOS (Apple Silicon) installer location: the latest GitHub release of the Mac app. */
+export const MAC_DOWNLOAD_URL = "https://github.com/juskoeapp/juskoemac/releases/latest";
 
 /** Two builds are shipped today; the intent is stored as one of these targets. */
 export type DownloadTarget = "windows" | "mac";
@@ -35,7 +32,7 @@ export const rememberDownloadIntent = (target: DownloadTarget = "windows") => {
   try {
     sessionStorage.setItem(RESUME_KEY, target);
   } catch {
-    /* storage disabled — the user simply clicks Download again once signed in */
+    /* storage disabled, the user simply clicks Download again once signed in */
   }
 };
 
@@ -74,7 +71,8 @@ const openViaAnchor: OpenUrl = (url) => {
   }
   const link = document.createElement("a");
   link.href = url;
-  link.rel = "noopener";
+  link.rel = "noopener noreferrer";
+  link.target = "_blank";
   link.style.display = "none";
   document.body.appendChild(link);
   link.click();
@@ -84,16 +82,17 @@ const openViaAnchor: OpenUrl = (url) => {
 /** Starts the installer download right now, no auth check. Returns the URL used. */
 export const startDownload = (open: OpenUrl = openViaAnchor): string => {
   open(DOWNLOAD_URL);
-  // Count the completed download. Fire-and-forget; never blocks the transfer.
-  void recordDownload();
+  // Count the download. Fire-and-forget; never blocks the transfer.
+  void recordDownload("windows");
   return DOWNLOAD_URL;
 };
 
 /** Starts the Mac installer download right now, no auth check. Returns the URL used. */
 export const startMacDownload = (open: OpenUrl = openViaAnchor): string => {
   open(MAC_DOWNLOAD_URL);
-  // Count the completed download. Fire-and-forget; never blocks the transfer.
-  void recordDownload();
+  // Count the download as a Mac download. The record_download RPC accepts
+  // windows, mac and linux (supabase/stats.sql); anything else is stored as windows.
+  void recordDownload("mac");
   return MAC_DOWNLOAD_URL;
 };
 
@@ -109,13 +108,13 @@ export interface RequestDownloadOptions {
 }
 
 const successToastDescription = (target: DownloadTarget): string =>
-  target === "mac" ? "Juskoe for macOS." : "Juskoe Setup 1.0.0 for Windows.";
+  target === "mac" ? "Juskoe for macOS (Apple Silicon)." : "Juskoe 1.0.1 for Windows.";
 
 /**
  * The single entry point behind every Download button on the site.
  *
- * Signed out → remembers the intent and sends the user to /login.
- * Signed in  → starts the download immediately.
+ * Signed out â†’ remembers the intent and sends the user to /login.
+ * Signed in  â†’ starts the download immediately.
  *
  * Resolves to true only when the download actually started.
  */
@@ -142,7 +141,7 @@ export const requestDownload = async (
   else startDownload(options.open);
 
   if (notify) {
-    toast.success("Your download is starting…", {
+    toast.success("Your download is startingâ€¦", {
       description: successToastDescription(target),
     });
   }
@@ -151,7 +150,7 @@ export const requestDownload = async (
 
 /**
  * Finishes a download the visitor asked for before signing in. Safe to call on
- * every auth success — a no-op when nothing is pending.
+ * every auth success, a no-op when nothing is pending.
  */
 export const resumePendingDownload = (options: RequestDownloadOptions = {}): boolean => {
   const target = takeDownloadIntent();
@@ -161,9 +160,11 @@ export const resumePendingDownload = (options: RequestDownloadOptions = {}): boo
   else startDownload(options.open);
 
   if (options.notify ?? true) {
-    toast.success("Your download is starting…", {
+    toast.success("Your download is startingâ€¦", {
       description: successToastDescription(target),
     });
   }
   return true;
 };
+
+

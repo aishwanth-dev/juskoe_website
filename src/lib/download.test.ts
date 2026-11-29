@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+﻿import { describe, expect, it, beforeEach } from "vitest";
 import {
   DOWNLOAD_URL,
   MAC_DOWNLOAD_URL,
@@ -17,21 +17,22 @@ const recorder = () => {
 };
 
 describe("DOWNLOAD_URL", () => {
-  it("points at the installer hosted on Firebase Storage", () => {
-    expect(DOWNLOAD_URL).toBe(
-      "https://firebasestorage.googleapis.com/v0/b/juskoe-7698d.firebasestorage.app/o/Juskoe%20Setup%201.0.0.exe?alt=media&token=f72ce8d0-30d5-408d-bee5-958d922bff6d"
-    );
+  it("points at the Windows installer of the v1.0.0 release on GitHub", () => {
+    expect(DOWNLOAD_URL).toBe("https://github.com/juskoeapp/juskoe.app/releases/download/v1.0.0/Juskoe-Setup-1.0.0.exe");
   });
 
-  it("is an absolute https Firebase URL serving the .exe with alt=media", () => {
-    const url = new URL(DOWNLOAD_URL);
-    expect(url.protocol).toBe("https:");
-    expect(url.host).toBe("firebasestorage.googleapis.com");
-    expect(url.searchParams.get("alt")).toBe("media");
-    expect(decodeURIComponent(url.pathname).endsWith(".exe")).toBe(true);
+  it("points at the latest macOS release on GitHub", () => {
+    expect(MAC_DOWNLOAD_URL).toBe("https://github.com/juskoeapp/juskoemac/releases/latest");
+  });
+
+  it("uses absolute https URLs on github.com", () => {
+    for (const raw of [DOWNLOAD_URL, MAC_DOWNLOAD_URL]) {
+      const url = new URL(raw);
+      expect(url.protocol).toBe("https:");
+      expect(url.host).toBe("github.com");
+    }
   });
 });
-
 describe("download intent", () => {
   beforeEach(() => sessionStorage.clear());
 
@@ -130,3 +131,5 @@ describe("resumePendingDownload", () => {
     expect(hasPendingDownload()).toBe(false);
   });
 });
+
+

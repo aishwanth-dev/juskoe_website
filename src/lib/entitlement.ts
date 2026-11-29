@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
  *
  * The desktop app implements the identical rule. If you change anything here,
  * the desktop app has to change with it or the two clients will disagree about
- * who is Pro — which is what produced the duplicate-payment bug this module
+ * who is Pro, which is what produced the duplicate-payment bug this module
  * exists to kill.
  *
  * `isPro` is true when, for the authenticated user:
@@ -21,7 +21,7 @@ import { supabase } from "@/lib/supabase";
  * somebody who has paid. Never contradict the profile.
  *
  * Both reads are SELECT-only. This module never writes to `profiles` or
- * `subscriptions` — those tables belong to the payment backend.
+ * `subscriptions`, those tables belong to the payment backend.
  */
 
 /** Subscription statuses that count as a live entitlement. */
@@ -67,7 +67,7 @@ export interface SubscriptionSnapshot {
 const isWithinPeriod = (currentPeriodEnd: string | null, now: number): boolean => {
   if (currentPeriodEnd === null || currentPeriodEnd === undefined) return true;
   const end = new Date(currentPeriodEnd).getTime();
-  // An unparseable timestamp is treated as open-ended rather than expired —
+  // An unparseable timestamp is treated as open-ended rather than expired,
   // erring toward the paying customer.
   if (Number.isNaN(end)) return true;
   return end > now;

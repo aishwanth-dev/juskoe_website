@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import { motion, useReducedMotion } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,22 +18,69 @@ const About = lazy(() => import("./pages/About"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Contact = lazy(() => import("./pages/Contact"));
-const AIMode = lazy(() => import("./pages/AIMode"));
-const GrammarMode = lazy(() => import("./pages/GrammarMode"));
-const NotesMode = lazy(() => import("./pages/NotesMode"));
-const RewriteMode = lazy(() => import("./pages/RewriteMode"));
+const ModePage = lazy(() => import("./pages/ModePage"));
+const Download = lazy(() => import("./pages/Download"));
+const PricingPage = lazy(() => import("./pages/PricingPage"));
 const Login = lazy(() => import("./pages/Login"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Account = lazy(() => import("./pages/Account"));
 
 const queryClient = new QueryClient();
 
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
+/**
+ * Scrolls to the top on route changes and to the element on hash links such as
+ * /#pricing (which also works when arriving from another page).
+ */
+const ScrollManager = () => {
+  const { pathname, hash } = useLocation();
+  const reduce = useReducedMotion();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [pathname]);
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1));
+      let tries = 0;
+      const attempt = () => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        } else if (tries++ < 20) {
+          window.setTimeout(attempt, 100);
+        }
+      };
+      attempt();
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname, hash, reduce]);
   return null;
+};
+
+/**
+ * A quick left to right wipe over the page when you move between routes.
+ * It never blocks the content (pointer-events none, 0.55 s total), is skipped on
+ * the first load, and is off with reduced motion.
+ */
+const RouteWipe = () => {
+  const { pathname } = useLocation();
+  const reduce = useReducedMotion();
+  const first = useRef(true);
+  const prev = useRef(pathname);
+  const changed = prev.current !== pathname;
+  useEffect(() => {
+    first.current = false;
+    prev.current = pathname;
+  }, [pathname]);
+  if (reduce || first.current || !changed) return null;
+  return (
+    <motion.div
+      key={pathname}
+      aria-hidden="true"
+      initial={{ scaleX: 1 }}
+      animate={{ scaleX: 0 }}
+      transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+      style={{ transformOrigin: "100% 50%" }}
+      className="pointer-events-none fixed inset-0 z-[90] bg-gradient-to-r from-[#5424df] via-[#7a3cf0] to-[#09080f]"
+    />
+  );
 };
 
 const App = () => (
@@ -43,18 +91,22 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
-            <ScrollToTop />
-            <Suspense fallback={null}>
+            <ScrollManager />
+            <RouteWipe />
+            <Suspense fallback={<div className="min-h-screen bg-[#09080f]" />}>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/download" element={<Download />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/modes/ai" element={<AIMode />} />
-                <Route path="/modes/grammar" element={<GrammarMode />} />
-                <Route path="/modes/notes" element={<NotesMode />} />
-                <Route path="/modes/rewrite" element={<RewriteMode />} />
+                <Route path="/modes/ai" element={<ModePage mode="ai" />} />
+                <Route path="/modes/grammar" element={<ModePage mode="grammar" />} />
+                <Route path="/modes/notes" element={<ModePage mode="notes" />} />
+          <Route path="/modes/meetings" element={<ModePage mode="meetings" />} />
+                <Route path="/modes/rewrite" element={<ModePage mode="rewrite" />} />
 
                 {/* Auth + billing (web). The desktop OAuth hand-off lives at the
                     static /auth/callback/ page and is intentionally not a SPA route. */}

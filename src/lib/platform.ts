@@ -17,7 +17,7 @@ export function detectPlatform(): DetectedPlatform {
  *
  * Starts as "other" (matches the server/first-paint state) and updates once
  * `useEffect` runs on the client, mirroring the `useIsIndia` hook in
- * Pricing.tsx — same shape, just a different detector.
+ * Pricing.tsx, same shape, just a different detector.
  */
 export const usePlatform = (): DetectedPlatform => {
   const [platform, setPlatform] = useState<DetectedPlatform>("other");

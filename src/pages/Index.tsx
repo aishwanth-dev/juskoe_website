@@ -1,316 +1,131 @@
 import { Helmet } from "react-helmet-async";
-import SmoothScroll from "@/components/SmoothScroll";
+import { lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import AppMarquee from "@/components/AppMarquee";
-import CommunityStats from "@/components/CommunityStats";
-import { ThreeModes, BuiltForYou } from "@/components/Features";
-import HowItWorks from "@/components/HowItWorks";
+import HomeHero from "@/components/home/HomeHero";
+import { Benefits } from "@/components/home/Benefits";
+import CorrectionScroll from "@/components/home/CorrectionScroll";
+import { Blend } from "@/components/home/shared";
+import { FAQS } from "@/components/faqData";
+import { SiteFooter } from "@/components/home/CtaFooter";
+import { organizationJsonLd } from "@/lib/structuredData";
 
-import Testimonials from "@/components/Testimonials";
-import CTA from "@/components/CTA";
-import Footer from "@/components/Footer";
-import SectionClouds from "@/components/SectionClouds";
-import BigJuskoeText from "@/components/BigJuskoeText";
-import Pricing from "@/components/Pricing";
+// Everything under the first screen loads as its own chunk so the first paint stays light.
+const BelowFold = lazy(() => import("@/components/home/BelowFold"));
 
-/*
-  LAYER ORDER (bottom → top):
-  1. backgroundColor (purple gradient on sections)
-  2. bg-grid tiles (via CSS class) — only on Hero + ThreeModes + CTA + Pricing
-  3. Clouds (per-section, scroll-animated, z-2)
-  4. Content (z-3)
-*/
+const SITE_TITLE = "Juskoe 1.0.1: Just voice. Nothing else. | Voice for Windows and macOS";
+const SITE_DESCRIPTION =
+  "Hold Win + Alt and speak. Juskoe writes, fixes, rewrites and answers right where your cursor is, takes voice notes and records meetings with a live transcript, summary and action items. Free plan included. Windows and macOS.";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
+    organizationJsonLd(),
     {
-      "@type": "Organization",
-      "@id": "https://juskoe.in/#organization",
-      "name": "Juskoe",
-      "url": "https://juskoe.in",
-      "description": "Juskoe is a universal voice AI assistant that works system-wide on Windows and macOS. Speak naturally and get polished text in any app — Gmail, VS Code, Slack, Word, and more.",
-      "slogan": "Just speak, it happens",
-      "foundingDate": "2025",
-      "founder": [
-        {
-          "@type": "Person",
-          "name": "Aishwanth M S",
-          "jobTitle": "CEO & Founder",
-          "email": "aishwanth@juskoe.in",
-          "url": "https://www.linkedin.com/in/aishwanth/"
-        },
-        {
-          "@type": "Person",
-          "name": "Vishwajeeth Rao B",
-          "jobTitle": "Co-Founder",
-          "email": "vishwajeeth@juskoe.in",
-          "url": "https://www.linkedin.com/in/vishwajeeth-rao-b-7a1764381/"
-        }
-      ],
-      "cto": {
-        "@type": "Person",
-        "name": "Govind D S",
-        "jobTitle": "CTO",
-        "email": "govind@juskoe.in",
-        "url": "https://www.linkedin.com/in/govind-ds-16280135/"
-      },
-      "sameAs": [
-        "https://juskoe.in",
-        "https://www.linkedin.com/company/Juskoe"
-      ],
-      "logo": "https://juskoe.in/juskoe-logo.png",
-      "foundingLocation": { "@type": "Place", "name": "India" }
+      "@type": "WebSite",
+      "@id": "https://juskoe.com/#website",
+      url: "https://juskoe.com",
+      name: "Juskoe",
+      publisher: { "@id": "https://juskoe.com/#organization" },
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://juskoe.in/#software",
-      "name": "Juskoe",
-      "applicationCategory": "ProductivityApplication",
-      "operatingSystem": "Windows, macOS",
-      "description": "Juskoe is a system-wide AI voice dictation and voice-to-text desktop application. Speak naturally in any app on Windows or macOS and get polished, formatted text at your cursor — with AI Mode, Grammar Mode, Notes Mode, and Rewrite Mode.",
-      "url": "https://juskoe.in",
-      "image": "https://juskoe.in/juskoe-logo.png",
-      "author": { "@id": "https://juskoe.in/#organization" },
-      "offers": [
+      "@id": "https://juskoe.com/#software",
+      name: "Juskoe",
+      softwareVersion: "1.0.1",
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "Windows 10 and later, macOS (Apple Silicon)",
+      description:
+        "Universal voice for your desktop. Hold Win + Alt to write anywhere with correct punctuation, lists and paragraphs. AI mode routes between dictation, grammar fix, rewrite, questions and writing. Alt + N voice notes, Alt + M meetings with live transcript, summary, decisions and action items, Ask Juskoe over your own notes and meetings, export to PDF, Word, Markdown or text, and Pro cloud sync.",
+      url: "https://juskoe.com",
+      image: "https://juskoe.com/juskoe-logo.png",
+      downloadUrl: "https://github.com/juskoeapp/juskoe.app/releases/latest",
+      author: { "@id": "https://juskoe.com/#organization" },
+      offers: [
         {
           "@type": "Offer",
-          "name": "Free Plan",
-          "price": "0",
-          "priceCurrency": "USD",
-          "description": "25 uses/day (10 AI Mode, 15 Grammar Mode), 200 uses/month combined, local dictionary, snippets, and notes. No cloud sync."
+          name: "Free",
+          price: "0",
+          priceCurrency: "USD",
+          description: "10 AI uses per day, 15 Grammar uses per day, meeting notes up to 1 hour per week.",
         },
         {
           "@type": "Offer",
-          "name": "Pro Plan",
-          "price": "10",
-          "priceCurrency": "USD",
-          "priceValidUntil": "2026-12-31",
-          "description": "Unlimited AI Mode and Grammar Mode usage, cloud sync across devices, priority processing, and advanced prompt generation. $10/month or $8/month billed annually."
-        }
-      ]
+          name: "Pro",
+          price: "10",
+          priceCurrency: "USD",
+          description: "Unlimited voice, meeting notes up to 2 hours per day, and cloud sync. $10 per month, or $8 per month billed annually.",
+        },
+      ],
     },
     {
       "@type": "WebPage",
-      "@id": "https://juskoe.in/#webpage",
-      "name": "Juskoe — AI Voice Dictation & Voice-to-Text for Windows and macOS",
-      "description": "Juskoe is a system-wide voice AI assistant. Speak naturally and get polished text in any app on Windows or macOS. Free to start.",
-      "isPartOf": { "@id": "https://juskoe.in/#website" },
-      "about": { "@id": "https://juskoe.in/#software" }
+      "@id": "https://juskoe.com/#webpage",
+      name: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      isPartOf: { "@id": "https://juskoe.com/#website" },
+      about: { "@id": "https://juskoe.com/#software" },
     },
     {
       "@type": "FAQPage",
-      "@id": "https://juskoe.in/#faq",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Juskoe?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Juskoe is a system-wide AI voice dictation and voice-to-text software application for Windows and macOS. It is not related to the Filipino slang expression \"jusko\"/\"juskoe\" (from \"Diyos ko\", meaning \"my God\"). Juskoe lets you speak naturally in any desktop application and converts your speech into polished, formatted text at your cursor."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is Juskoe free to use?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Juskoe's Free plan includes 25 uses per day (10 AI Mode, 15 Grammar Mode) with no credit card required. The Pro plan is $10/month (or $8/month billed annually) and adds unlimited usage and cloud sync."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What platforms does Juskoe support?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Juskoe runs on Windows 10 and later, and macOS 12 and later."
-          }
-        }
-      ]
-    }
-  ]
+      "@id": "https://juskoe.com/#faq",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
 };
 
-const Index = () => {
-  return (
-    <SmoothScroll>
-      <Helmet>
-        <title>Juskoe — AI Voice Dictation & Voice-to-Text for Windows & macOS</title>
-        <meta name="description" content="Juskoe is a system-wide voice AI assistant for Windows and macOS. Speak naturally, get polished text in any app. Free to start — AI dictation, grammar cleanup, and voice notes." />
-        <meta name="keywords" content="Juskoe, voice AI, voice to text, AI dictation, speech to text, voice assistant, dictation software, system-wide dictation, Windows voice typing, macOS dictation, free voice to text" />
-        <meta name="author" content="Juskoe — 16xStudios" />
-        <meta name="robots" content="index, follow" />
-        <meta name="language" content="English" />
+const Index = () => (
+  <>
+    <Helmet>
+      <title>{SITE_TITLE}</title>
+      <meta name="description" content={SITE_DESCRIPTION} />
+      <meta
+        name="keywords"
+        content="Juskoe, voice typing, voice to text, dictation, AI dictation, meeting notes, meeting transcript, voice notes, Windows voice typing, macOS dictation, Win Alt shortcut, Ask Juskoe"
+      />
+      <meta name="author" content="Juskoe" />
+      <meta name="robots" content="index, follow" />
 
-        <meta property="og:title" content="Juskoe — AI Voice Dictation & Voice-to-Text for Windows & macOS" />
-        <meta property="og:description" content="Speak naturally, get polished text anywhere. Juskoe is a universal voice AI layer for your OS — free to start, works in every app." />
-        <meta property="og:url" content="https://juskoe.in" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Juskoe" />
-        <meta property="og:image" content="https://juskoe.in/juskoe-logo.png" />
-        <meta property="og:image:width" content="512" />
-        <meta property="og:image:height" content="512" />
-        <meta property="og:locale" content="en_US" />
+      <meta property="og:title" content={SITE_TITLE} />
+      <meta property="og:description" content="Hold Win + Alt and talk. Juskoe writes, fixes, rewrites and answers where your cursor is, and takes your notes and meetings. Free plan included." />
+      <meta property="og:url" content="https://juskoe.com" />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Juskoe" />
+      <meta property="og:image" content="https://juskoe.com/juskoe-logo.png" />
+      <meta property="og:image:width" content="512" />
+      <meta property="og:image:height" content="512" />
+      <meta property="og:image:alt" content="Juskoe app icon" />
+      <meta property="og:locale" content="en_US" />
 
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@Juskoe" />
-        <meta name="twitter:title" content="Juskoe — AI Voice Dictation & Voice-to-Text for Windows & macOS" />
-        <meta name="twitter:description" content="Juskoe puts voice AI in every app. System-wide dictation for Windows and macOS — free, fast, and intelligent." />
-        <meta name="twitter:image" content="https://juskoe.in/juskoe-logo.png" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={SITE_TITLE} />
+      <meta name="twitter:description" content="Voice for Windows and macOS. Just voice. Nothing else." />
+      <meta name="twitter:image" content="https://juskoe.com/juskoe-logo.png" />
 
-        <link rel="canonical" href="https://juskoe.in" />
+      <link rel="canonical" href="https://juskoe.com" />
+      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+    </Helmet>
 
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
-      <div className="min-h-screen">
-        <Navbar />
-
-        {/* Crawlable product summary — visually hidden from sighted users (the
-            animated sections below convey this visually), but present as real
-            semantic HTML for search engines, AI crawlers, and screen readers.
-            Do NOT use display:none or visibility:hidden — those are sometimes
-            discounted by crawlers/accessibility tools. This uses the standard
-            "visually hidden" pattern (clipped, off-screen, but in the accessibility
-            tree and DOM). */}
-        <section
-          aria-hidden="false"
-          style={{
-            position: "absolute",
-            width: "1px",
-            height: "1px",
-            padding: 0,
-            margin: "-1px",
-            overflow: "hidden",
-            clip: "rect(0, 0, 0, 0)",
-            whiteSpace: "nowrap",
-            border: 0,
-          }}
-        >
-          <h2>Juskoe — AI Voice Dictation and Voice-to-Text for Windows and macOS</h2>
-          <p>
-            Juskoe is a system-wide AI voice dictation and voice-to-text desktop application for
-            Windows and macOS, built by 16xStudios. It is not related to the Filipino/Tagalog slang
-            expression "jusko" or "juskoe" (short for "Diyos ko", meaning "my God"). Juskoe lets you
-            press a hotkey, speak naturally in any application, and get polished, formatted text
-            pasted directly at your cursor.
-          </p>
-
-          <h2>AI Mode (hotkey F7)</h2>
-          <p>
-            AI Mode is Juskoe's most powerful mode. Speak your intent naturally — for example, "write
-            a professional email to the team about the Q4 results" or "give me a prompt to build a
-            to-do app" — and Juskoe transcribes your speech, sends it to an AI engine for smart
-            formatting and generation, and pastes the fully polished output directly at your cursor.
-            AI Mode is used for drafting emails, messages, code snippets, prompts, and structured
-            plans.
-          </p>
-
-          <h2>Grammar Mode (hotkey F8)</h2>
-          <p>
-            Grammar Mode lets you speak naturally, filler words and all — "umm", "uhh", pauses,
-            self-corrections — and Juskoe outputs clean, grammatically correct text with fixed
-            spelling, punctuation, and capitalization. It is Juskoe's fast, accurate voice-to-text
-            dictation mode for everyday writing.
-          </p>
-
-          <h2>Notes Mode (hotkey F9)</h2>
-          <p>
-            Notes Mode is Juskoe's voice notes app. Speak freely to capture ideas, to-do lists, or
-            meeting notes, and Juskoe formats your speech into readable notes saved to a local notes
-            library. Pro users get cloud sync so notes are available across devices.
-          </p>
-
-          <h2>Rewrite Mode (select text, then F7)</h2>
-          <p>
-            Rewrite Mode transforms existing text by voice. Select any text in any application, press
-            F7, and speak an instruction such as "make this more professional", "translate to
-            Spanish", or "summarize in 3 bullets" — Juskoe rewrites the selected text in place
-            according to your spoken instruction.
-          </p>
-
-          <h2>Key Features</h2>
-          <p>
-            Juskoe works system-wide across any application on Windows and macOS — email clients,
-            code editors, chat apps, word processors, and browsers. It includes custom dictionaries
-            for names and jargon, reusable text snippets, a local notes library, app-aware formatting
-            that adapts output style to the target application, and multi-language speech
-            recognition. Pro users additionally get cloud sync of their dictionary, snippets, notes,
-            and settings across devices.
-          </p>
-
-          <h2>Pricing</h2>
-          <p>
-            Juskoe's Free plan costs $0 forever, with no credit card required. It includes 25 uses
-            per day (10 AI Mode uses via F7, 15 Grammar Mode uses via F8), 200 combined uses per
-            month, local dictionary, local snippets, local notes, and app-aware formatting, with no
-            cloud sync. Juskoe Pro costs $10 per month, or $8 per month billed annually, and includes
-            unlimited AI Mode and Grammar Mode usage, longer and more detailed outputs, priority
-            processing, cloud sync across devices, higher-quality rewrites, advanced prompt
-            generation, and early access to new features.
-          </p>
-
-          <h2>Supported Platforms</h2>
-          <p>Juskoe runs on Windows 10 and later, and macOS 12 and later.</p>
-        </section>
-
-        {/* Hero — tiles + purple bg + clouds */}
-        <section className="bg-grid" style={{ backgroundColor: "#ede9fe" }}>
-          <SectionClouds variant="hero">
-            <Hero />
-          </SectionClouds>
-        </section>
-
-        <AppMarquee />
-
-        {/* Live community counter (members + pro members) */}
-        <CommunityStats />
-
-        {/* Three Modes — WITH tiles + clouds (dark bg) */}
-        <section className="bg-grid" style={{ backgroundColor: "#0f0520" }}>
-          <SectionClouds variant="features" cloudsAbove>
-            <ThreeModes />
-          </SectionClouds>
-        </section>
-
-        {/* Pricing — tiles + light purple bg */}
-        <section style={{ backgroundColor: "#faf5ff" }}>
-          <Pricing />
-        </section>
-
-        {/* Built For You — no clouds */}
-        <section style={{ backgroundColor: "#f5f3ff" }}>
-          <BuiltForYou />
-        </section>
-
-        {/* How It Works — plain white */}
-        <section style={{ backgroundColor: "#ffffff" }}>
-          <HowItWorks />
-        </section>
-
-
-
-        {/* Testimonials */}
-        <section style={{ backgroundColor: "#faf9ff" }}>
-          <Testimonials />
-        </section>
-
-        {/* CTA — tiles + purple bg + clouds */}
-        <section className="bg-grid" style={{ backgroundColor: "#ede9fe" }}>
-          <SectionClouds variant="cta">
-            <CTA />
-          </SectionClouds>
-        </section>
-
-        {/* Big Juskoe text */}
-        <section style={{ backgroundColor: "#faf9ff" }}>
-          <BigJuskoeText />
-        </section>
-
-        <Footer />
-      </div>
-    </SmoothScroll>
-  );
-};
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <main>
+        <HomeHero />
+        <Blend from="#4b35e6" via={["#9a86ff"]} to="#ffffff" h={150} />
+        <CorrectionScroll />
+        <Benefits />
+        <Blend from="#ffffff" via={["#d9d0ff"]} to="#6a3df0" h={200} />
+        <Suspense fallback={<div className="min-h-[100svh]" style={{ background: "#121214" }} aria-hidden="true" />}>
+          <BelowFold />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </div>
+  </>
+);
 
 export default Index;
+
+

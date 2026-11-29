@@ -7,7 +7,7 @@ import type { Entitlement } from "@/lib/entitlement";
  * Post-payment sync on /account.
  *
  * The static checkout page hands the browser back with `?upgraded=1`. That flag
- * is only permission to go looking — Pro is rendered strictly because the
+ * is only permission to go looking, Pro is rendered strictly because the
  * canonical resolution says so, and it is retried on a backoff because the
  * confirm-payment / webhook write can land a moment after the redirect.
  */
@@ -45,7 +45,7 @@ vi.mock("@/hooks/useAuth", async () => {
         return next;
       }, []);
       return {
-        user: { id: "user-1", email: "paid@juskoe.in", user_metadata: {} },
+        user: { id: "user-1", email: "paid@juskoe.com", user_metadata: {} },
         session: null,
         profile: null,
         entitlement,
@@ -105,7 +105,7 @@ describe("/account?upgraded=1", () => {
     });
     expect(screen.getByText("Activating your Pro…")).toBeInTheDocument();
     expect(screen.queryByText("Pro is active")).not.toBeInTheDocument();
-    // Crucially, no upgrade button while activating — that is the re-charge trap.
+    // Crucially, no upgrade button while activating, that is the re-charge trap.
     expect(screen.queryByText(/Upgrade to Pro/)).not.toBeInTheDocument();
 
     // Walk the whole ~10s backoff out.

@@ -37,7 +37,7 @@ interface AuthContextValue {
   entitlement: Entitlement;
   /**
    * The one true Pro flag for the whole website. Comes from
-   * `resolveEntitlement`, never from `profile.plan` alone — a profile read on
+   * `resolveEntitlement`, never from `profile.plan` alone, a profile read on
    * its own cannot see a subscription that has already gone live.
    */
   isPro: boolean;
@@ -69,7 +69,7 @@ const sameEntitlement = (a: Entitlement, b: Entitlement): boolean =>
 
 /**
  * Reads the signed-in user's profile row for display purposes (name, avatar,
- * email). The `plan` column here is informational only — entitlement decisions
+ * email). The `plan` column here is informational only, entitlement decisions
  * go through `resolveEntitlement`.
  *
  * A missing row is not an error: the website treats "no profile yet" as free.
@@ -154,7 +154,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (mounted.current) setLoading(false);
       });
 
-    // Covers SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED and SIGNED_OUT — every one
+    // Covers SIGNED_IN, TOKEN_REFRESHED, USER_UPDATED and SIGNED_OUT, every one
     // of them is a moment where the entitlement may have changed.
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted.current) return;

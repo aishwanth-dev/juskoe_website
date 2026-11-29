@@ -9,22 +9,22 @@ describe("buildCheckoutUrl", () => {
   const base = {
     subscriptionId: "sub_123",
     keyId: "rzp_test_abc",
-    email: "aish@juskoe.in",
+    email: "aish@juskoe.com",
     name: "Aishwanth",
     plan: "pro_monthly" as const,
   };
 
   it("points at the static checkout page on the given origin", () => {
-    const url = new URL(buildCheckoutUrl("https://juskoe.in", base));
-    expect(url.origin).toBe("https://juskoe.in");
+    const url = new URL(buildCheckoutUrl("https://juskoe.com", base));
+    expect(url.origin).toBe("https://juskoe.com");
     expect(url.pathname).toBe("/checkout/");
   });
 
   it("passes every parameter the checkout page reads", () => {
-    const url = new URL(buildCheckoutUrl("https://juskoe.in", base));
+    const url = new URL(buildCheckoutUrl("https://juskoe.com", base));
     expect(url.searchParams.get("subscription_id")).toBe("sub_123");
     expect(url.searchParams.get("key_id")).toBe("rzp_test_abc");
-    expect(url.searchParams.get("email")).toBe("aish@juskoe.in");
+    expect(url.searchParams.get("email")).toBe("aish@juskoe.com");
     expect(url.searchParams.get("name")).toBe("Aishwanth");
     expect(url.searchParams.get("plan")).toBe("pro_monthly");
   });
@@ -79,12 +79,12 @@ describe("buildCheckoutUrl", () => {
     const url = new URL(
       buildCheckoutUrl("https://x.dev/", {
         ...base,
-        email: "a+b@juskoe.in",
+        email: "a+b@juskoe.com",
         name: "Aish & Co",
       })
     );
     expect(url.pathname).toBe("/checkout/");
-    expect(url.searchParams.get("email")).toBe("a+b@juskoe.in");
+    expect(url.searchParams.get("email")).toBe("a+b@juskoe.com");
     expect(url.searchParams.get("name")).toBe("Aish & Co");
   });
 });
@@ -112,7 +112,7 @@ describe("web-initiated marker", () => {
   const base = {
     subscriptionId: "sub_123",
     keyId: "rzp_test_abc",
-    email: "aish@juskoe.in",
+    email: "aish@juskoe.com",
     name: "Aishwanth",
     plan: "pro_monthly" as const,
   };
@@ -120,7 +120,7 @@ describe("web-initiated marker", () => {
   // The checkout page hands the browser back to /account?upgraded=1 only for
   // web-initiated payments. Desktop opens the same page without this marker.
   it("tags every website checkout with src=web", () => {
-    const url = new URL(buildCheckoutUrl("https://juskoe.in", base));
+    const url = new URL(buildCheckoutUrl("https://juskoe.com", base));
     expect(url.searchParams.get("src")).toBe("web");
   });
 

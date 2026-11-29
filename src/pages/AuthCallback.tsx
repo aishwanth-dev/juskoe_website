@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
-import Wordmark from "@/components/Wordmark";
+import PageShell from "@/components/PageShell";
+import { AuthCard } from "@/components/pages/PageBits";
 import { useAuth } from "@/hooks/useAuth";
 import { takeCheckoutIntent, startProCheckout } from "@/lib/checkout";
 import { resumePendingDownload } from "@/lib/download";
@@ -35,7 +36,7 @@ const AuthCallback = () => {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    document.title = "Signing you in — Juskoe";
+    document.title = "Signing you in | Juskoe";
     return () => {
       document.title = "Juskoe";
     };
@@ -54,7 +55,7 @@ const AuthCallback = () => {
     window.history.replaceState({}, document.title, "/auth/web-callback");
 
     // Resume a download the visitor asked for before signing in. This is an
-    // anchor click, so it does not navigate away — the upgrade intent below
+    // anchor click, so it does not navigate away, the upgrade intent below
     // still gets its turn, and either way we land on /account.
     resumePendingDownload();
 
@@ -75,91 +76,28 @@ const AuthCallback = () => {
   const failed = Boolean(oauthError) || (timedOut && !session);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#faf9ff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-      }}
-    >
-      <main
-        style={{
-          width: "100%",
-          maxWidth: 400,
-          background: "#ffffff",
-          border: "1px solid rgba(124,58,237,0.12)",
-          boxShadow: "0 4px 24px rgba(124,58,237,0.08)",
-          borderRadius: 16,
-          padding: 32,
-          textAlign: "center",
-        }}
-      >
-        <div style={{ marginBottom: 20 }}>
-          <Wordmark size={22} />
-        </div>
-
+    <PageShell layout="bare" footer={false}>
+      <AuthCard title={failed ? "Sign-in didn't complete" : "Signing you in…"}>
         {failed ? (
           <>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: "50%",
-                background: "rgba(220,38,38,0.08)",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 14,
-              }}
-            >
-              <AlertCircle style={{ width: 22, height: 22, color: "#dc2626" }} />
-            </div>
-            <h1 style={{ fontSize: 17, fontWeight: 700, color: "#2e2d2d", marginBottom: 8 }}>
-              Sign-in didn't complete
-            </h1>
-            <p
-              role="alert"
-              style={{ fontSize: 13, color: "rgba(46,45,45,0.6)", lineHeight: 1.6, marginBottom: 20 }}
-            >
+            <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-red-50">
+              <AlertCircle className="h-[22px] w-[22px] text-red-600" aria-hidden="true" />
+            </span>
+            <p role="alert" className="mb-6 text-[15px] leading-relaxed text-[#4b4760]">
               {oauthError ?? "We couldn't confirm your session. Please try signing in again."}
             </p>
-            <Link
-              to="/login"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "10px 20px",
-                borderRadius: 10,
-                background: "#2e2d2d",
-                color: "#ffffff",
-                fontSize: 13,
-                fontWeight: 700,
-                textDecoration: "none",
-              }}
-            >
+            <Link to="/login" className="btn btn-black">
               Back to sign in
             </Link>
           </>
         ) : (
           <>
-            <Loader2
-              className="animate-spin"
-              style={{ width: 28, height: 28, color: "#7C3AED", margin: "0 auto 16px" }}
-            />
-            <h1 style={{ fontSize: 17, fontWeight: 700, color: "#2e2d2d", marginBottom: 8 }}>
-              Signing you in…
-            </h1>
-            <p style={{ fontSize: 13, color: "rgba(46,45,45,0.55)", lineHeight: 1.6 }}>
-              Finishing up with Google. This only takes a moment.
-            </p>
+            <Loader2 className="mx-auto mb-4 h-7 w-7 animate-spin text-[#3a22d8]" aria-hidden="true" />
+            <p className="text-[15px] leading-relaxed text-[#4b4760]">Finishing up with Google. This only takes a moment.</p>
           </>
         )}
-      </main>
-    </div>
+      </AuthCard>
+    </PageShell>
   );
 };
 

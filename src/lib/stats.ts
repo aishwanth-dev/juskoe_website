@@ -63,12 +63,15 @@ export const fetchPublicStats = async (): Promise<PublicStats | null> => {
 
 /**
  * Records one successful download via the shared `record_download` RPC
- * (supabase/stats.sql). This no longer feeds the public counter — it is kept
+ * (supabase/stats.sql). This no longer feeds the public counter, it is kept
  * because it is the only record of actual installs, which is worth having.
  * Fire-and-forget: swallows every error and never blocks the file transfer.
  * No-op under the test runner so unit tests stay hermetic.
  */
-export const recordDownload = async (platform = "windows"): Promise<void> => {
+/** Platform values the record_download RPC accepts (supabase/stats.sql). */
+export type DownloadPlatform = "windows" | "mac" | "linux";
+
+export const recordDownload = async (platform: DownloadPlatform = "windows"): Promise<void> => {
   if (import.meta.env?.MODE === "test") return;
   try {
     await supabase.rpc("record_download", { p_platform: platform });
@@ -76,3 +79,4 @@ export const recordDownload = async (platform = "windows"): Promise<void> => {
     console.error("[juskoe] recordDownload failed:", err);
   }
 };
+

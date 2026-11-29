@@ -1,7 +1,6 @@
 import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import PageShell from "@/components/PageShell";
+import { LegalSection } from "@/components/pages/PageBits";
 
 const Terms = () => {
   const sections = [
@@ -9,7 +8,7 @@ const Terms = () => {
       title: "1. Acceptance of Terms",
       content: `By downloading, installing, or using Juskoe ("the Software"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the Software.
 
-These Terms constitute a legally binding agreement between you and 16xStudios ("Company", "we", "us") regarding your use of the Juskoe application.`,
+These Terms constitute a legally binding agreement between you and Juskoe ("Company", "we", "us") regarding your use of the Juskoe application.`,
     },
     {
       title: "2. Description of Service",
@@ -24,17 +23,16 @@ These Terms constitute a legally binding agreement between you and 16xStudios ("
     {
       title: "3. Free and Pro Plans",
       content: `Free Plan:
-• Includes daily usage limits for AI Mode and Grammar Mode
-• Core features: speech-to-text, dictionary, snippets, notes
-• No cloud sync
+• 10 AI uses per day and 15 Grammar uses per day
+• Meeting notes up to 1 hour per week
+• Voice in any app, voice notes, meetings and Ask Juskoe within those limits
 
 Pro Plan:
-• Unlimited AI and Grammar mode usage
-• Cloud sync for dictionary, snippets, notes, and settings
-• Priority support
-• Custom writing styles and output languages
+• Unlimited voice
+• Meeting notes up to 2 hours per day
+• Cloud sync of notes, meetings and memories
 
-Pro subscriptions are billed monthly. You may cancel your subscription at any time. Cancellation takes effect at the end of the current billing period. No refunds are provided for partial billing periods.`,
+Pro subscriptions are billed monthly or annually, as you choose at checkout. You may cancel your subscription at any time. Cancellation takes effect at the end of the current billing period. No refunds are provided for partial billing periods.`,
     },
     {
       title: "4. User Conduct",
@@ -44,13 +42,14 @@ Pro subscriptions are billed monthly. You may cancel your subscription at any ti
 • Attempt to reverse-engineer, decompile, or modify the Software
 • Circumvent usage limits or payment mechanisms
 • Distribute or resell the Software without authorization
+• Record a meeting without telling the other people, or against the rules where you live
 • Use the Software for any purpose that violates applicable laws
 
 We reserve the right to terminate accounts that violate these terms.`,
     },
     {
       title: "5. Intellectual Property",
-      content: `The Juskoe application, including its design, code, branding, and documentation, is the intellectual property of 16xStudios. All rights are reserved.
+      content: `The Juskoe application, including its design, code, branding, and documentation, is the intellectual property of Juskoe. All rights are reserved.
 
 You are granted a non-exclusive, non-transferable license to use the Software for personal or commercial productivity purposes. This license does not transfer any ownership rights.`,
     },
@@ -77,7 +76,7 @@ You are solely responsible for reviewing AI-generated output before use. Juskoe 
     },
     {
       title: "8. Limitation of Liability",
-      content: `TO THE MAXIMUM EXTENT PERMITTED BY LAW, 16xStudios SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM YOUR USE OF THE SOFTWARE.
+      content: `TO THE MAXIMUM EXTENT PERMITTED BY LAW, JUSKOE SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM YOUR USE OF THE SOFTWARE.
 
 Our total liability shall not exceed the amount you paid for the Software in the 12 months preceding the claim.`,
     },
@@ -93,9 +92,8 @@ Our total liability shall not exceed the amount you paid for the Software in the
       title: "11. Contact",
       content: `For questions about these Terms, contact us:
 
-• Email: support@Juskoe.app
-• Phone: +91 8608208309
-• Company: 16xStudios`,
+• Email: support@juskoe.com
+• Phone: +91 8884543690`,
     },
   ];
 
@@ -107,102 +105,28 @@ Our total liability shall not exceed the amount you paid for the Software in the
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content="Terms of Service | Juskoe" />
         <meta property="og:description" content="Terms governing your use of Juskoe's voice dictation software." />
-        <meta property="og:url" content="https://juskoe.in/terms" />
+        <meta property="og:url" content="https://juskoe.com/terms" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Juskoe" />
-        <meta property="og:image" content="https://juskoe.in/juskoe-logo.png" />
+        <meta property="og:image" content="https://juskoe.com/juskoe-logo.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Terms of Service | Juskoe" />
-        <meta name="twitter:image" content="https://juskoe.in/juskoe-logo.png" />
-        <link rel="canonical" href="https://juskoe.in/terms" />
+        <meta name="twitter:image" content="https://juskoe.com/juskoe-logo.png" />
+        <link rel="canonical" href="https://juskoe.com/terms" />
       </Helmet>
-      <div className="min-h-screen" style={{ backgroundColor: "#faf9ff" }}>
-      <Navbar />
-
-      <section
-        style={{
-          paddingTop: 140,
-          paddingBottom: 60,
-          background: "linear-gradient(180deg, #ede9fe 0%, #faf9ff 100%)",
-        }}
-      >
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "0 24px", textAlign: "center" }}>
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="badge-purple"
-            style={{ marginBottom: 20, display: "inline-flex" }}
-          >
-            Legal
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            style={{ fontSize: 44, fontWeight: 800, letterSpacing: "-0.03em", marginTop: 16, color: "#2e2d2d" }}
-          >
-            Terms of Service
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            style={{ fontSize: 14, color: "rgba(46,45,45,0.5)", marginTop: 12 }}
-          >
-            Last updated: March 14, 2025
-          </motion.p>
+      <PageShell eyebrow="Legal" title={["Terms of service"]} lead="Last updated: November 12, 2026">
+        <div className="mx-auto max-w-3xl px-5 py-16 md:py-24">
+          <p className="mb-12 text-[16px] leading-[1.8] text-[#3d3950]">
+            Please read these Terms of Service carefully before using the Juskoe application.
+          </p>
+          {sections.map((section, i) => (
+            <LegalSection key={section.title} title={section.title} text={section.content} index={i} />
+          ))}
         </div>
-      </section>
-
-      <section style={{ padding: "40px 24px 80px", maxWidth: 800, margin: "0 auto" }}>
-        <p
-          style={{
-            fontSize: 16,
-            lineHeight: 1.8,
-            color: "#444",
-            marginBottom: 40,
-          }}
-        >
-          Please read these Terms of Service carefully before using the Juskoe application.
-        </p>
-
-        {sections.map((section, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.05 * i }}
-            style={{ marginBottom: 36 }}
-          >
-            <h2
-              style={{
-                fontSize: 20,
-                fontWeight: 700,
-                marginBottom: 12,
-                color: "#2e2d2d",
-              }}
-            >
-              {section.title}
-            </h2>
-            <div
-              style={{
-                fontSize: 15,
-                lineHeight: 1.8,
-                color: "#555",
-                whiteSpace: "pre-line",
-              }}
-            >
-              {section.content}
-            </div>
-          </motion.div>
-        ))}
-      </section>
-
-      <Footer />
-      </div>
+      </PageShell>
     </>
   );
 };
 
 export default Terms;
+

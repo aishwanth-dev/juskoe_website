@@ -1,5 +1,7 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import PageShell from "@/components/PageShell";
+import { AuthCard } from "@/components/pages/PageBits";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,15 +11,15 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
+    <PageShell layout="bare">
+      <AuthCard title="Page not found">
+        <p className="cond mb-2 text-[clamp(4rem,16vw,6.5rem)] text-[#3320c9]" aria-hidden="true">404</p>
+        <p className="mb-7 text-[15px] leading-relaxed text-[#4b4760]">This page does not exist, or it has moved.</p>
+        <Link to="/" className="btn btn-purple">
           Return to Home
-        </a>
-      </div>
-    </div>
+        </Link>
+      </AuthCard>
+    </PageShell>
   );
 };
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * `cancelProSubscription` — the website's Cancel Plan flow.
+ * `cancelProSubscription`, the website's Cancel Plan flow.
  *
  * Mirrors the desktop app: calls the same `cancel-subscription` edge function,
  * requires a session, and never claims success unless the function actually
@@ -24,7 +24,7 @@ vi.mock("sonner", () => ({ toast: mocks.toast }));
 
 const { cancelProSubscription } = await import("@/lib/checkout");
 
-const SESSION = { access_token: "token-abc", user: { id: "user-1", email: "paid@juskoe.in" } };
+const SESSION = { access_token: "token-abc", user: { id: "user-1", email: "paid@juskoe.com" } };
 
 let fetchMock: ReturnType<typeof vi.fn>;
 

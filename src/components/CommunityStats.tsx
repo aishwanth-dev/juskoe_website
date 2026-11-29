@@ -1,58 +1,17 @@
-import { animate, motion, useInView } from "framer-motion";
-import { Users, Crown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Crown, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { fetchPublicStats, type PublicStats } from "@/lib/stats";
+import CountUp from "./motion/CountUp";
 
-/** Counts up from 0 → `to` the first time it scrolls into view. */
-const CountUp = ({ to, duration = 1.6 }: { to: number; duration?: number }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, to, {
-      duration,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => setValue(Math.floor(v)),
-    });
-    return () => controls.stop();
-  }, [inView, to, duration]);
-
-  return <span ref={ref}>{value.toLocaleString("en-IN")}</span>;
-};
-
-/** A tiny 5-bar equalizer, echoing the Juskoe voice mark. */
-const MiniWave = ({ color }: { color: string }) => (
-  <div className="flex items-end gap-[3px] h-4" aria-hidden>
-    {[0, 1, 2, 3, 4].map((i) => (
-      <motion.span
-        key={i}
-        className="w-[3px] rounded-full"
-        style={{ background: color }}
-        animate={{ height: ["30%", "100%", "45%"] }}
-        transition={{
-          duration: 1,
-          repeat: Infinity,
-          repeatType: "mirror",
-          ease: "easeInOut",
-          delay: i * 0.12,
-        }}
-      />
-    ))}
-  </div>
-);
-
-type StatCard = {
-  key: string;
-  icon: typeof Users;
-  color: string;
-  label: string;
-  sub: string;
-  value: number;
-};
-
+/**
+ * Live, aggregate-only counts straight from the public Supabase RPCs
+ * (see src/lib/stats.ts). These are the only numbers shown on the site.
+ * Each card is dropped when its RPC does not answer, and the whole block is
+ * hidden when neither does.
+ */
 const CommunityStats = () => {
+  const reduce = useReducedMotion();
   const [stats, setStats] = useState<PublicStats | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -68,99 +27,44 @@ const CommunityStats = () => {
     };
   }, []);
 
-  // Backend unreachable (e.g. stats functions not yet installed) → stay quiet
-  // rather than render a broken section.
   if (loaded && !stats) return null;
 
-  const meta: Omit<StatCard, "value">[] = [
-    {
-      key: "members",
-      icon: Users,
-      color: "#7C3AED",
-      label: "Members and counting",
-      sub: "Signed up with Google or email",
-    },
-    {
-      key: "pro",
-      icon: Crown,
-      color: "#059669",
-      label: "Pro members",
-      sub: "People who upgraded and paid",
-    },
-  ];
-
-  const valueFor = (key: string): number | null =>
-    key === "members" ? stats?.members ?? null : stats?.proMembers ?? null;
-
-  // While loading, show both placeholders; once loaded, drop any metric whose
-  // RPC didn't return (e.g. the pro-member function isn't installed yet).
-  const cards: StatCard[] = meta
-    .filter((m) => !loaded || valueFor(m.key) !== null)
-    .map((m) => ({ ...m, value: valueFor(m.key) ?? 0 }));
+  const cards = [
+    { key: "members", icon: Users, label: "Members", sub: "Signed up with Google or email", value: stats?.members ?? null },
+    { key: "pro", icon: Crown, label: "Pro members", sub: "On a paid Pro plan", value: stats?.proMembers ?? null },
+  ].filter((c) => !loaded || c.value !== null);
 
   if (cards.length === 0) return null;
 
   return (
-    <section className="py-20 md:py-24 px-6 bg-white overflow-hidden">
-      <div className="max-w-4xl mx-auto">
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <span className="badge-purple mb-4 inline-flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED] animate-pulse" />
-            Live count
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#2e2d2d] mt-4">
-            A voice people keep choosing
-          </h2>
-          <p className="text-[#2e2d2d]/50 mt-3 text-lg">
-            Real numbers, straight from our servers — updated as people download and go Pro.
-          </p>
-        </motion.div>
-
-        {/* Stat cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {cards.map((card, i) => {
-            const Icon = card.icon;
-            return (
-              <motion.div
-                key={card.key}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.12 }}
-                whileHover={{ y: -4, boxShadow: `0 18px 44px ${card.color}22` }}
-                className="relative p-7 md:p-8 rounded-3xl bg-white border border-[rgba(124,58,237,0.12)] shadow-card transition-all duration-300"
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center"
-                    style={{ background: `${card.color}14` }}
-                  >
-                    <Icon className="w-5 h-5" style={{ color: card.color }} strokeWidth={2.4} />
-                  </div>
-                  <MiniWave color={card.color} />
-                </div>
-
-                <p
-                  className="text-5xl md:text-6xl font-black tracking-tight leading-none"
-                  style={{ color: card.color }}
-                >
-                  {loaded ? <CountUp to={card.value} /> : <span className="opacity-30">0</span>}
-                </p>
-
-                <p className="mt-3 text-base font-bold text-[#2e2d2d]">{card.label}</p>
-                <p className="text-sm text-[#2e2d2d]/45 leading-snug">{card.sub}</p>
-              </motion.div>
-            );
-          })}
-        </div>
+    <div className="mt-16" aria-label="Live community numbers">
+      <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-violet-300">
+        <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400 align-middle motion-reduce:animate-none" aria-hidden="true" />
+        Live from our servers
+      </p>
+      <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
+        {cards.map((c, i) => {
+          const Icon = c.icon;
+          return (
+            <motion.div
+              key={c.key}
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.12, duration: 0.6 }}
+              className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition-colors duration-200 hover:bg-white/[0.07]"
+            >
+              <Icon className="h-5 w-5 text-violet-300" aria-hidden="true" />
+              <p className="display mt-4 text-6xl text-white">
+                {loaded && c.value !== null ? <CountUp to={c.value} /> : <span className="opacity-30">0</span>}
+              </p>
+              <p className="mt-2 text-base font-semibold text-white">{c.label}</p>
+              <p className="text-sm text-[#b4b0c2]">{c.sub}</p>
+            </motion.div>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 };
 

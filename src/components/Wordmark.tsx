@@ -1,24 +1,20 @@
 /**
- * Canonical Juskoe wordmark: "jus" in Inter 800 upright, "koe." in Times New Roman
- * 700 italic. Matches the navbar treatment exactly, and is kept in one place so
- * every auth/account page renders it identically.
+ * Canonical Juskoe wordmark: "juskoe." in Lexend 700, one weight, the same as the big footer word and the app
+ * title bar. Kept in one place so the navbar and every auth/account page render it identically.
  */
-const Wordmark = ({ size = 20, color = "#2e2d2d" }: { size?: number; color?: string }) => (
-  <span style={{ lineHeight: 1, fontSize: size, userSelect: "none" }}>
-    <span style={{ fontFamily: "Inter, sans-serif", fontWeight: 800, fontStyle: "normal", color }}>
-      jus
-    </span>
-    <span
-      style={{
-        fontFamily: "'Times New Roman', Times, Georgia, serif",
-        fontStyle: "italic",
-        fontWeight: 700,
-        color,
-      }}
-    >
-      koe.
-    </span>
+const Wordmark = ({ size = 20, color = "#121214" }: { size?: number; color?: string }) => (
+  <span
+    style={{
+      lineHeight: 1,
+      fontSize: size,
+      userSelect: "none",
+      fontFamily: "'Lexend Variable','Lexend','Switzer',sans-serif",
+      fontWeight: 700,
+      letterSpacing: "-0.045em",
+      color,
+    }}
+  >
+    juskoe.
   </span>
 );
-
 export default Wordmark;
